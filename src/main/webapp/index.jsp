@@ -5,15 +5,16 @@
 --%>
 <%
     String ctx = request.getContextPath();
+    String ver = "6"; // 이미지·CSS 캐시 갱신용 버전
 
     // 배너: { 이미지, 작은 글씨, 큰 글씨, 설명, 클릭 시 이동할 주소 }
     String[][] banners = {
-        { "/images/cakes/design_12.jpg", "Handmade Custom Cake", "MINE CAKE",
+        { "/images/banner/banner1.jpg", "Handmade Custom Cake", "MINE CAKE",
           "세상에 하나뿐인 나만의 케이크를 만들어 보세요", "/cake" },
-        { "/images/cakes/xmas_1.jpg", "Christmas Season", "크리스마스 케이크 예약",
+        { "/images/banner/banner2.jpg", "Christmas Season", "크리스마스 케이크 예약",
           "12/1 ~ 12/20 사전 예약 시 숫자초 무료 증정", "/cake?category=SEASON_CHRISTMAS" },
-        { "/images/cakes/couple_3.jpg", "Anniversary & Gift", "특별한 기념일 레터링",
-          "소중한 사람에게 진심을 담은 디자인을 선물하세요", "/cake?category=COUPLE" }
+        { "/images/banner/banner3.jpg", "AI Recommend", "디자인 고민은 AI에게",
+          "상황과 분위기만 고르면 디자인·문구를 추천해 드려요", "/ai/aiCake.jsp" }
     };
 
     // Best 케이크: { 상품번호, 이름, 시작가격, 이미지 }
@@ -39,10 +40,37 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mine Cake | 주문 제작 커스텀 케이크</title>
-  <link rel="stylesheet" href="<%= ctx %>/css/common.css">
-  <link rel="stylesheet" href="<%= ctx %>/css/header.css">
-  <link rel="stylesheet" href="<%= ctx %>/css/footer.css">
-  <link rel="stylesheet" href="<%= ctx %>/css/main.css">
+  <link rel="stylesheet" href="<%= ctx %>/css/common.css?v=<%= ver %>">
+  <link rel="stylesheet" href="<%= ctx %>/css/header.css?v=<%= ver %>">
+  <link rel="stylesheet" href="<%= ctx %>/css/footer.css?v=<%= ver %>">
+  <link rel="stylesheet" href="<%= ctx %>/css/main.css?v=<%= ver %>">
+<style>
+    .banner {
+      height: auto !important;
+      aspect-ratio: auto !important;
+      overflow: visible !important;
+    }
+    .banner-track {
+      height: auto !important;
+    }
+    .banner-slide {
+      position: relative !important;
+      display: none !important;
+      inset: auto !important;
+    }
+    .banner-slide.active {
+      display: block !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+    .banner-slide img {
+      position: static !important;
+      width: 100% !important;
+      height: auto !important;
+      max-height: none !important;
+      object-fit: contain !important;
+    }
+  </style>
 </head>
 <body>
 
@@ -55,12 +83,14 @@
       <div class="banner-track" id="bannerTrack">
         <% for (int i = 0; i < banners.length; i++) { %>
           <a class="banner-slide <%= i == 0 ? "active" : "" %>" href="<%= ctx + banners[i][4] %>">
-            <img src="<%= ctx + banners[i][0] %>" alt="" onerror="this.remove()">
+            <img src="<%= ctx + banners[i][0] %>?v=<%= ver %>" alt="" onerror="this.remove()">
+            <%--
             <div class="banner-text">
               <span class="banner-eyebrow"><%= banners[i][1] %></span>
               <strong class="banner-title"><%= banners[i][2] %></strong>
               <span class="banner-desc"><%= banners[i][3] %></span>
             </div>
+            --%>
           </a>
         <% } %>
       </div>
@@ -85,7 +115,7 @@
           <a class="cake-card" href="<%= ctx %>/cake?id=<%= bestCakes[i][0] %>">
             <div class="cake-thumb">
               <% if (i == 0) { %><span class="best-badge">Best</span><% } %>
-              <img src="<%= ctx + bestCakes[i][3] %>" alt="<%= bestCakes[i][1] %>" onerror="this.remove()">
+              <img src="<%= ctx + bestCakes[i][3] %>?v=<%= ver %>" alt="<%= bestCakes[i][1] %>" onerror="this.remove()">
             </div>
             <div class="cake-name"><%= bestCakes[i][1] %></div>
             <div class="cake-price">&#8361; <%= bestCakes[i][2] %> ~</div>
@@ -144,7 +174,7 @@
                int star = Integer.parseInt(r[0]); %>
           <article class="review-card">
             <div class="review-photo">
-              <img src="<%= ctx + r[4] %>" alt="<%= r[1] %> 후기 사진" onerror="this.remove()">
+              <img src="<%= ctx + r[4] %>?v=<%= ver %>" alt="<%= r[1] %> 후기 사진" onerror="this.remove()">
             </div>
             <div class="review-body">
               <div class="review-stars" aria-label="별점 <%= star %>점">
@@ -167,6 +197,6 @@
 
   <jsp:include page="/common/footer.jsp" />
 
-  <script src="<%= ctx %>/js/banner.js"></script>
+  <script src="<%= ctx %>/js/banner.js?v=<%= ver %>"></script>
 </body>
 </html>
