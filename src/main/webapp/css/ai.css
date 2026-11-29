@@ -1,0 +1,127 @@
+/* =========================================================
+   ai.css — AI 케이크 추천 화면 (역할 C 선우 화면 · 디자인 정리)
+   색·글꼴·글자 크기는 common.css 변수만 사용
+   ========================================================= */
+.ai-page { padding-block: 56px; }
+
+.ai-card {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 48px 56px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+/* 예시 질문: 누르면 입력칸에 채워짐 */
+.ai-label { margin: 0 0 14px; font-size: var(--fs-xl); font-weight: 700; }
+.ai-examples { display: flex; flex-wrap: wrap; gap: 12px; }
+.ai-example {
+  padding: 11px 20px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--cream);
+  font-size: var(--fs-md);
+  color: var(--ink);
+  transition: border-color .15s, background .15s;
+}
+.ai-example:hover { border-color: var(--ink); background: var(--paper); }
+
+/* 입력칸 */
+.ai-input-wrap { position: relative; }
+.ai-textarea {
+  width: 100%;
+  min-height: 200px;
+  padding: 20px 22px 40px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: var(--cream);
+  font: inherit;
+  font-size: var(--fs-xl);
+  line-height: 1.6;
+  color: var(--ink);
+  resize: vertical;
+}
+.ai-textarea:focus { outline: none; border-color: var(--orange-dark); background: var(--white); }
+.ai-count { position: absolute; right: 18px; bottom: 12px; font-size: var(--fs-sm); color: var(--ink-soft); }
+
+.ai-submit { align-self: center; min-width: 300px; padding-block: 18px; font-size: var(--fs-xl); }
+.ai-submit[disabled] { opacity: .65; cursor: progress; }
+.ai-note { margin: -12px 0 0; text-align: center; font-size: var(--fs-base); color: var(--ink-soft); }
+
+/* 답변 생성 중 안내 (점 3개가 통통 튀는 표시) */
+.ai-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: -12px 0 0;
+  padding: 14px 20px;
+  border-radius: 999px;
+  background: var(--cream);
+  color: var(--orange-dark);
+  font-size: var(--fs-md);
+  font-weight: 700;
+}
+.ai-loading[hidden] { display: none; }
+.ai-dots { display: inline-flex; gap: 5px; }
+.ai-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--orange-dark); animation: ai-bounce 1s infinite ease-in-out; }
+.ai-dots i:nth-child(2) { animation-delay: .15s; }
+.ai-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes ai-bounce { 0%, 80%, 100% { transform: translateY(0); opacity: .4; } 40% { transform: translateY(-6px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .ai-dots i { animation: none; opacity: .8; } }
+
+/* 결과 */
+.ai-result { max-width: 980px; margin: 40px auto 0; transition: opacity .2s; }
+.ai-result-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  font-size: var(--fs-4xl);
+}
+.ai-result-title small { font-weight: 400; font-size: var(--fs-base); color: var(--ink-soft); }
+.ai-question { margin: 0 0 18px; padding: 14px 20px; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); color: var(--ink-soft); font-size: var(--fs-md); overflow-wrap: anywhere; }
+
+.ai-answers { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.ai-answer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 28px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.ai-answer-text {
+  min-width: 0;
+  font-family: var(--font-hand);
+  font-size: var(--fs-title-sm);
+  font-weight: 700;
+  color: var(--orange-dark);
+  overflow-wrap: anywhere;
+}
+.ai-answer-actions { display: flex; gap: 10px; flex-shrink: 0; }
+.ai-answer-actions .btn { padding: 11px 20px; font-size: var(--fs-base); }
+
+.ai-error {
+  max-width: 980px;
+  margin: 28px auto 0;
+  padding: 18px 22px;
+  border-radius: var(--radius);
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: var(--fs-md);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .ai-card { padding: 28px 20px; }
+  .ai-submit { min-width: 0; width: 100%; }
+  .ai-answer { flex-direction: column; align-items: stretch; }
+  .ai-answer-actions { justify-content: flex-end; }
+}
