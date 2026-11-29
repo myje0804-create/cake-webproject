@@ -1,1 +1,103 @@
 /* support.css — 역할 C 담당 화면 전용 스타일. 색·폰트는 common.css 변수(var(--orange) 등)만 사용 */
+.notice-wrap {
+      max-width: 860px;
+      margin: 0 auto;
+      padding-block: 56px;
+    }
+    .notice-sub {
+      margin-top: 8px;
+      color: #6b655e;
+      font-size: 0.95rem;
+    }
+    .notice-feed {
+      list-style: none;
+      padding: 0;
+      margin: 28px 0 0;
+      border-top: 2px solid #2b2623;
+    }
+    .notice-row {
+      border-bottom: 1px solid #e6dfd5;
+      background: #fffdf9;
+      transition: background-color 0.15s ease;
+    }
+    .notice-row:hover {
+      background: #faf6ef;
+    }
+    .notice-toggle {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: 20px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .notice-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .notice-badge {
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f3e6d8;
+      color: #6d4324;
+    }
+    .notice-title-text {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #221e1b;
+      word-break: keep-all;
+    }
+    .notice-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .notice-date {
+      font-size: 0.88rem;
+      color: #7a736b;
+    }
+    .notice-arrow {
+      font-size: 0.85rem;
+      color: #7a736b;
+      transition: transform 0.2s ease;
+    }
+    .notice-row.is-open .notice-arrow {
+      transform: rotate(180deg);
+    }
+    .notice-panel {
+      display: none;
+      padding: 0 16px 22px 16px;
+      margin-left: 4px;
+    }
+    .notice-row.is-open .notice-panel {
+      display: block;
+    }
+    .notice-body {
+      padding: 16px 18px;
+      border-radius: 10px;
+      background: #f5f0e6;
+      color: #2e2925;
+      line-height: 1.7;
+      font-size: 0.96rem;
+      white-space: pre-line;
+    }
+    .notice-empty {
+      margin-top: 28px;
+      padding: 48px 20px;
+      text-align: center;
+      color: #6b655e;
+      border: 1px dashed #d8cfc2;
+      border-radius: 12px;
+      background: #fffdf9;
+    }
