@@ -5,33 +5,34 @@
 /* ---------- 1. 배너 ---------- */
 .banner {
   position: relative;
-  height: 420px;
-  overflow: hidden;
+  width: 100%;
+  height: auto;
+  overflow: visible;
   border-bottom: 1.5px solid var(--ink);
-  background: var(--pink);
+  background: var(--cream);
 }
-.banner-track { position: relative; height: 100%; }
+.banner-track { position: relative; width: 100%; }
 
 .banner-slide {
-  position: absolute;
-  inset: 0;
-  display: flex;
+  position: relative;
+  display: none;
   align-items: center;
   justify-content: center;
-  opacity: 0;
-  visibility: hidden;
+  width: 100%;
   transition: opacity .6s ease;
   /* 사진이 없을 때 보이는 기본 배경 */
-  background: var(--photo-bg);
+  background: var(--cream);
 }
-.banner-slide.active { opacity: 1; visibility: visible; }
+.banner-slide.active { display: flex; }
 
 .banner-slide img {
-  position: absolute;
-  inset: 0;
+  position: static;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
 }
 /* 사진 위 글씨가 잘 보이게 살짝 어둡게 */
 .banner-slide img + .banner-text { text-shadow: 0 2px 12px rgba(0,0,0,.35); color: var(--white); }
@@ -228,7 +229,7 @@
   .howto-steps { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 760px) {
-  .banner { height: 320px; }
+  .banner { min-height: 220px; }
   .banner-text { padding: 0 56px; }
   .banner-arrow { width: 36px; height: 36px; }
   .banner-arrow.prev { left: 10px; }
