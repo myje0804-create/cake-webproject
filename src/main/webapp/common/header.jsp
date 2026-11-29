@@ -34,7 +34,7 @@
     <!-- 메뉴 ①~④ -->
     <nav class="main-nav" aria-label="주요 메뉴">
       <a href="<%= ctx %>/ai/aiCake.jsp">AI 케이크</a>       <!-- ① -->
-      <a href="<%= ctx %>/support/notice.jsp">고객센터</a>    <!-- ② -->
+      <a href="<%= ctx %>/support">고객센터</a>    <!-- ② -->
       <a href="<%= ctx %>/cake/list.jsp">메인 케이크</a>      <!-- ③ -->
       <a href="<%= ctx %>/addon/list.jsp">추가 상품</a>       <!-- ④ -->
     </nav>

@@ -28,6 +28,7 @@ javac -encoding UTF-8 --release 17 -cp "%TOMCAT_HOME%\lib\servlet-api.jar" -d "%
   src\main\java\com\minecake\controller\admin\*.java ^
   src\main\java\com\minecake\dao\*.java ^
   src\main\java\com\minecake\dto\*.java ^
+  src\main\java\com\minecake\filter\*.java ^
   src\main\java\com\minecake\util\*.java
 if errorlevel 1 (
   echo [ERROR] Compile failed. Check the red messages above.
