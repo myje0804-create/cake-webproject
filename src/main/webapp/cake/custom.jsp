@@ -125,6 +125,14 @@
     .custom-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 44px; align-items: start; }
     @media (max-width: 860px) { .custom-grid { grid-template-columns: 1fr; } }
 
+    /* AI 추천 적용 알림 배너 */
+    .ai-applied-banner {
+      display: none; align-items: center; justify-content: space-between; gap: 12px;
+      background: #FDF2F4; border: 1px solid #E8B8C0; color: #7A3E47;
+      padding: 13px 18px; border-radius: 12px; margin-bottom: 22px; font-size: 14px; font-weight: 600;
+    }
+    .ai-applied-banner.show { display: flex; }
+
     /* 왼쪽 실시간 케이크 미리보기 (실제 케이크 사진 위에 선택 색상·문구 겹침 방식) */
     .preview-card {
       position: sticky; top: 96px;
@@ -136,12 +144,10 @@
       border-radius: 16px; background: #F2EFE9; border: 1px solid #E6DFD5;
       overflow: hidden; box-shadow: 0 10px 24px rgba(44, 42, 41, 0.08);
     }
-    /* 실제 케이크 사진 선명하게 표시 */
     .preview-stage img.base-photo {
       position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
       transition: transform 0.25s ease;
     }
-    /* 선택한 크림 색상을 사진 위에 자연스럽게 겹치는 레이어 */
     .color-tint-overlay {
       position: absolute; inset: 0; z-index: 1;
       background-color: transparent;
@@ -149,7 +155,6 @@
       pointer-events: none;
       transition: background-color 0.25s ease;
     }
-    /* 케이크 사진 위에 겹쳐지는 레터링 & 테두리 장식 오버레이 */
     .cake-overlay-box {
       position: absolute; inset: 18px; z-index: 2; border-radius: 50%;
       border: 6px solid transparent;
@@ -242,6 +247,12 @@
       <span>›</span><a href="<%= ctx %>/cake?id=<%= productId %>"><%= HtmlUtil.escape(productName) %></a>
       <span>›</span><span>커스텀 주문</span>
     </nav>
+
+    <!-- AI 추천 적용 시 노출되는 안내 배너 -->
+    <div class="ai-applied-banner" id="aiAppliedBanner" role="status">
+      <span>AI 추천 문구와 옵션이 미리보기와 총 금액에 자동으로 적용되었어요!</span>
+      <a href="<%= ctx %>/ai/aiCake.jsp?id=<%= productId %>" style="font-size: 13px; text-decoration: underline;">다른 AI 추천 보기</a>
+    </div>
 
     <div class="custom-grid">
       <!-- ================= 왼쪽: 실시간 커스텀 미리보기 ================= -->
@@ -412,6 +423,7 @@
       const hiddenPrice = document.getElementById('hiddenPrice');
       const pickupDate = document.getElementById('pickupDate');
       const pickupTime = document.getElementById('pickupTime');
+      const aiAppliedBanner = document.getElementById('aiAppliedBanner');
 
       const tomorrow = new Date(Date.now() + 86400000).toISOString().split('T')[0];
       pickupDate.min = tomorrow;
@@ -432,6 +444,57 @@
         '라벤더': 'rgba(216, 191, 238, 0.50)',
         '초코': 'rgba(123, 88, 70, 0.52)'
       };
+
+      // 옵션 그룹에서 특정 키워드와 일치하는 버튼 자동 활성화
+      function selectPillByKeyword(groupName, keyword) {
+        if (!keyword) return false;
+        const cleanKeyword = keyword.trim().toLowerCase();
+        if (!cleanKeyword) return false;
+
+        const pills = document.querySelectorAll('.opt-pills[data-group="' + groupName + '"] .opt-pill');
+        for (const btn of pills) {
+          const optName = (btn.dataset.name || '').toLowerCase();
+          if (optName.includes(cleanKeyword) || cleanKeyword.includes(optName.split(' ')[0])) {
+            pills.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            return true;
+          }
+        }
+        return false;
+      }
+
+      // AI 추천 페이지(aiCake.jsp)에서 넘어온 URL 파라미터 자동 적용
+      function applyAiRecommendations() {
+        const params = new URLSearchParams(window.location.search);
+        const aiLettering = params.get('lettering');
+        const aiSize = params.get('size');
+        const aiFlavor = params.get('flavor');
+        const aiColor = params.get('color');
+        const aiDeco = params.get('deco');
+
+        let applied = false;
+
+        if (aiSize && selectPillByKeyword('size', aiSize)) applied = true;
+        if (aiFlavor && selectPillByKeyword('flavor', aiFlavor)) applied = true;
+        if (aiColor && selectPillByKeyword('color', aiColor)) applied = true;
+        if (aiDeco && selectPillByKeyword('deco', aiDeco)) applied = true;
+
+        if (aiLettering && aiLettering.trim()) {
+          const trimmed = aiLettering.trim();
+          // AI 추천 텍스트 안에 옵션 키워드가 함께 들어있으면 해당 옵션도 자동 매칭
+          selectPillByKeyword('flavor', trimmed);
+          selectPillByKeyword('color', trimmed);
+          selectPillByKeyword('deco', trimmed);
+
+          // 레터링 입력칸(최대 20자)에 자동 반영
+          letteringInput.value = trimmed.slice(0, 20);
+          applied = true;
+        }
+
+        if (applied && aiAppliedBanner) {
+          aiAppliedBanner.classList.add('show');
+        }
+      }
 
       function getSelected(groupName) {
         const active = document.querySelector('.opt-pills[data-group="' + groupName + '"] .opt-pill.active');
@@ -512,24 +575,10 @@
       pickupDate.addEventListener('change', updateAll);
       pickupTime.addEventListener('change', updateAll);
 
+      // 페이지 로드 시 AI 추천 파라미터가 있으면 먼저 적용한 뒤 화면 전체 갱신
+      applyAiRecommendations();
       updateAll();
     })();
-    document.addEventListener("DOMContentLoaded", () => {
-  const params = new URLSearchParams(location.search);
-  const lettering = params.get("lettering");
-  if (!lettering) return;
-
-  const inputEl = document.getElementById("letteringInput");     // 실제 레터링 입력창 id로 변경
-  const previewEl = document.getElementById("letteringPreview"); // 실제 미리보기 문구 id로 변경
-
-  if (inputEl) {
-    inputEl.value = lettering;
-    inputEl.dispatchEvent(new Event("input", { bubbles: true }));
-  }
-  if (previewEl) {
-    previewEl.textContent = lettering;
-  }
-});
   </script>
 </body>
 </html>
