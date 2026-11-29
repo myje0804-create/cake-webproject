@@ -46,6 +46,10 @@
   <main class="container notice-wrap">
     <h1 class="section-title">공지사항</h1>
     <p class="notice-sub">Mine Cake의 주요 소식과 안내를 확인해 보세요.</p>
+    <nav class="support-tabs" aria-label="고객센터 메뉴">
+      <a href="<%= ctx %>/support" class="active" aria-current="page">공지사항</a>
+      <a href="<%= ctx %>/support?action=inquiry">1:1 문의</a>
+    </nav>
     
     <% if (noticeList == null || noticeList.isEmpty()) { %>
       <div class="notice-empty">등록된 공지사항이 없습니다.</div>

@@ -130,6 +130,13 @@ public class MemberServlet extends HttpServlet {
         session.setAttribute("loginUser", member);
         session.setAttribute("cartCount", cartDAO.countByMember(member.getMemberId()));
 
+        // 관리자는 관리자 홈으로 (단, 관리자 화면을 보다가 로그인한 경우엔 그 화면으로 돌아감)
+        String ctx = req.getContextPath();
+        if ("ADMIN".equals(member.getRole())) {
+            boolean backToAdmin = returnUrl != null && returnUrl.startsWith(ctx + "/admin");
+            resp.sendRedirect(backToAdmin ? safeReturnUrl(req, returnUrl) : ctx + "/admin/dashboard.jsp");
+            return;
+        }
         resp.sendRedirect(safeReturnUrl(req, returnUrl));
     }
 
