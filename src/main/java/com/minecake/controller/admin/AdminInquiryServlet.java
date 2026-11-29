@@ -31,8 +31,8 @@ public class AdminInquiryServlet extends HttpServlet {
         if (!"waiting".equals(filter) && !"done".equals(filter)) filter = "all";
         try {
             req.setAttribute("filter", filter);
-            req.setAttribute("inquiries", supportDAO.findAll(filter));
-            req.setAttribute("waitingCount", supportDAO.countWaiting());
+            req.setAttribute("inquiries", supportDAO.findAllInquiries(filter));
+            req.setAttribute("waitingCount", supportDAO.countWaitingInquiries());
             req.setAttribute("msg", req.getParameter("msg"));
             req.getRequestDispatcher("/admin/inquiryList.jsp").forward(req, resp);
         } catch (SQLException e) {
@@ -59,7 +59,7 @@ public class AdminInquiryServlet extends HttpServlet {
         if (answer.length() > MAX_ANSWER) answer = answer.substring(0, MAX_ANSWER);
 
         try {
-            supportDAO.answer(id, answer);
+            supportDAO.answerInquiry(id, answer);
             resp.sendRedirect(ctx + "/admin/inquiry?msg=answered" + backQuery + "#q" + id);
         } catch (SQLException e) {
             throw new ServletException("답변을 저장하지 못했어요.", e);

@@ -19,7 +19,7 @@
             if (Order.MAKING.equals(o.getStatus())) making++;
             if (today.equals(o.getPickupDate()) && !Order.PICKED_UP.equals(o.getStatus())) todayPickup++;
         }
-        waiting = new SupportDAO().countWaiting();
+        waiting = new SupportDAO().countWaitingInquiries();
     } catch (Exception e) {
         e.printStackTrace();   // 숫자를 못 불러와도 메뉴는 보이게
     }

@@ -10,7 +10,7 @@
     @SuppressWarnings("unchecked")
     List<Inquiry> list = (List<Inquiry>) request.getAttribute("inquiries");
     if (list == null) {
-        response.sendRedirect(ctx + "/support");
+        response.sendRedirect(ctx + "/support?action=inquiry");
         return;
     }
     String msg = (String) request.getAttribute("msg");
@@ -33,6 +33,10 @@
   <main class="container support-page">
     <h1 class="section-title">고객센터</h1>
     <p class="section-sub">궁금한 점을 남겨 주시면 확인 후 답변 드릴게요</p>
+    <nav class="support-tabs" aria-label="고객센터 메뉴">
+      <a href="<%= ctx %>/support">공지사항</a>
+      <a href="<%= ctx %>/support?action=inquiry" class="active" aria-current="page">1:1 문의</a>
+    </nav>
 
     <% if ("written".equals(msg)) { %>
       <p class="notice-box">문의가 접수됐어요. 답변이 달리면 아래 목록에서 확인할 수 있어요.</p>
