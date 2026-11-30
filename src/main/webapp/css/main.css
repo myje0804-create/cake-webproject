@@ -102,11 +102,13 @@
 
 /* ---------- 2. Best Design ---------- */
 .best { padding-block: 56px 24px; }
+/* 사진 간격을 넓힌 만큼(+40px × 2칸 = 80px) 폭도 넓혀서 사진 크기는 그대로 유지 */
+.best.container, .reviews.container { max-width: calc(var(--max-width) + 80px); }
 
 .best-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  gap: 64px;
 }
 
 .cake-card { display: flex; flex-direction: column; align-items: center; gap: 4px; }
@@ -199,7 +201,7 @@
 .review-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
+  gap: 64px;
 }
 .review-card {
   display: flex;
