@@ -159,6 +159,15 @@ public class OrderDAO {
             return ps.executeUpdate();
         }
     }
+    /** 특정 회원의 주문 목록 (최근 주문 먼저, 케이크 목록 포함) */
+    public List<Order> findByMemberId(int memberId) throws SQLException {
+        String sql = "SELECT * FROM orders WHERE member_id = ? ORDER BY order_id DESC";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, memberId);
+            return withItems(conn, readOrders(ps));
+        }
+    }
 
     // ---------------- 도우미 ----------------
 

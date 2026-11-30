@@ -67,4 +67,73 @@ public class MemberDAO {
             }
         }
     }
+
+
+            //---------------관리자의 회원정보 수정용 메소드------------//
+
+    public int updateByAdmin(Member member) throws SQLException {
+    String sql = "UPDATE member SET password = ?, name = ?, phone = ?, email = ?, role = ? WHERE member_id = ?";
+    try (Connection conn = DBUtil.getConnection();
+         PreparedStatement pstmt = conn.prepareStatement(sql)) {
+        pstmt.setString(1, member.getPassword());
+        pstmt.setString(2, member.getName());
+        pstmt.setString(3, member.getPhone());
+        pstmt.setString(4, member.getEmail());
+        pstmt.setString(5, member.getRole());
+        pstmt.setInt(6, member.getMemberId());
+        return pstmt.executeUpdate();
+    }
+}
+/** 전체 회원 목록 조회 */
+    public java.util.List<Member> findAll() throws SQLException {
+        String sql = "SELECT member_id, login_id, password, name, phone, email, role, created_at "
+                   + "FROM member ORDER BY member_id ASC";
+        java.util.List<Member> list = new java.util.ArrayList<>();
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Member m = new Member();
+                m.setMemberId(rs.getInt("member_id"));
+                m.setLoginId(rs.getString("login_id"));
+                m.setPassword(rs.getString("password"));
+                m.setName(rs.getString("name"));
+                m.setPhone(rs.getString("phone"));
+                m.setEmail(rs.getString("email"));
+                m.setRole(rs.getString("role"));
+                java.sql.Timestamp ts = rs.getTimestamp("created_at");
+                if (ts != null) {
+                    m.setCreatedAt(ts.toLocalDateTime());
+                }
+                list.add(m);
+            }
+        }
+        return list;
+    }
+
+    /** 회원 단건 조회 (member_id 기준) */
+    public Member findById(int memberId) throws SQLException {
+        String sql = "SELECT member_id, login_id, password, name, phone, email, role, created_at "
+                   + "FROM member WHERE member_id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, memberId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                Member m = new Member();
+                m.setMemberId(rs.getInt("member_id"));
+                m.setLoginId(rs.getString("login_id"));
+                m.setPassword(rs.getString("password"));
+                m.setName(rs.getString("name"));
+                m.setPhone(rs.getString("phone"));
+                m.setEmail(rs.getString("email"));
+                m.setRole(rs.getString("role"));
+                java.sql.Timestamp ts = rs.getTimestamp("created_at");
+                if (ts != null) {
+                    m.setCreatedAt(ts.toLocalDateTime());
+                }
+                return m;
+            }
+        }
+    }
 }
