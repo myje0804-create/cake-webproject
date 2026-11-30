@@ -62,3 +62,48 @@ DELIMITER ;
 
 CALL seed_product_reviews();
 DROP PROCEDURE IF EXISTS seed_product_reviews;
+
+-- 3. 다양한 리뷰어 회원 추가 및 카테고리별 리뷰 이미지·작성자 업데이트
+INSERT IGNORE INTO member (member_id, login_id, password, name, phone, email, role) VALUES
+(3, 'reviewer3', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', '박*서', '010-1000-0003', 'rev3@minecake.local', 'USER'),
+(4, 'reviewer4', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', '최*윤', '010-1000-0004', 'rev4@minecake.local', 'USER'),
+(5, 'reviewer5', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', '정*현', '010-1000-0005', 'rev5@minecake.local', 'USER'),
+(6, 'reviewer6', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', '강*지', '010-1000-0006', 'rev6@minecake.local', 'USER'),
+(7, 'reviewer7', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', '조*민', '010-1000-0007', 'rev7@minecake.local', 'USER'),
+(8, 'reviewer8', '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4', '윤*아', '010-1000-0008', 'rev8@minecake.local', 'USER');
+
+UPDATE review r
+JOIN (
+  SELECT review_id, ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY review_id) AS rn
+  FROM review
+  WHERE product_id IN (
+    11, 12, 16, 17, 20, 22, 25, 27, 28, 29, 35, 61, 69, 77, 81, 84, 85, 86, 88, 92,
+    94, 96, 98, 99, 100, 101, 105, 112, 113, 114, 115, 116, 117, 122, 125, 126, 127,
+    132, 134, 136, 137, 138, 139, 140, 143, 145, 146, 147, 149, 151, 154, 155, 157, 158, 159, 160, 162
+  )
+) t ON r.review_id = t.review_id
+SET
+  r.image_url = CONCAT('/images/reviews/review_', r.product_id, '_', ((t.rn - 1) MOD 2) + 1, '.jpg'),
+  r.member_id = ((r.product_id + t.rn) MOD 8) + 1;
+
+UPDATE review r
+JOIN (
+  SELECT review_id, ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY review_id) AS rn
+  FROM review
+  WHERE product_id IN (
+    19, 23, 26, 31, 33, 36, 39, 40, 44, 60, 64, 65, 70, 73, 79, 80, 89, 95, 118
+  )
+) t ON r.review_id = t.review_id
+SET
+  r.image_url = CONCAT('/images/reviews/review_', r.product_id, '_', ((t.rn - 1) MOD 3) + 1, '.jpg'),
+  r.member_id = ((r.product_id + t.rn) MOD 8) + 1;
+
+UPDATE review r
+JOIN (
+  SELECT review_id, ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY review_id) AS rn
+  FROM review
+  WHERE product_id IN (82, 123, 124, 133, 135, 148, 150, 161)
+) t ON r.review_id = t.review_id
+SET
+  r.image_url = CONCAT('/images/reviews/review_', r.product_id, '_1.jpg'),
+  r.member_id = ((r.product_id + t.rn) MOD 8) + 1;
