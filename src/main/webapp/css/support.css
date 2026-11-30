@@ -191,7 +191,7 @@
 .stat-value { margin: 0; font-size: var(--fs-title-sm); font-weight: 700; font-variant-numeric: tabular-nums; }
 .stat-value.accent { color: var(--orange-dark); }
 
-.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 18px; }
 .menu-card {
   position: relative;
   display: flex;

@@ -27,7 +27,7 @@
   <link rel="stylesheet" href="<%= ctx %>/css/common.css">
   <link rel="stylesheet" href="<%= ctx %>/css/header.css">
   <link rel="stylesheet" href="<%= ctx %>/css/footer.css">
-  <link rel="stylesheet" href="<%= ctx %>/css/cake.css">
+  <link rel="stylesheet" href="<%= ctx %>/css/cake.css?v=3">
   <style>
     .sub-category-tabs {
       display: flex;

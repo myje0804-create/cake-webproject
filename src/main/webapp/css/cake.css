@@ -3,6 +3,8 @@
    색·폰트는 common.css 변수만 사용
    ========================================================= */
 .shop-page, .detail-page { padding-block: 56px; }
+/* 카드 간격을 넓힌 만큼(가로 +20px × 3칸 = 60px) 목록 폭도 넓혀서 사진 크기는 그대로 유지 */
+.shop-page { max-width: calc(var(--max-width) + 60px); }
 
 /* ---------- 카테고리 탭 + 정렬 ---------- */
 .shop-toolbar {
@@ -51,7 +53,7 @@
   padding: 0;
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 40px 32px;   /* 줄 사이 40, 카드 사이 32 */
+  gap: 56px 52px;   /* 줄 사이 56, 카드 사이 52 */
 }
 .product-card { display: flex; flex-direction: column; gap: 18px; }
 
