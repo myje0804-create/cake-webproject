@@ -1,8 +1,6 @@
 package com.minecake.dto;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 
 /** 후기 (review 테이블) */
 public class Review {
@@ -13,7 +11,13 @@ public class Review {
     private int rating;   // 1~5
     private String content;
     private String imageUrl;
+    private boolean hidden;   // true면 고객 화면에서 안 보임 (관리자 숨김)
     private LocalDateTime createdAt;
+
+    // 화면에 보여줄 때 JOIN으로 같이 가져오는 값 (관리자 후기 관리)
+    private String productName;
+    private String writerName;
+    private String writerLoginId;
 
     public Review() {}
 
@@ -38,6 +42,18 @@ public class Review {
     public String getImageUrl() { return imageUrl; }
     public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
 
+    public boolean isHidden() { return hidden; }
+    public void setHidden(boolean hidden) { this.hidden = hidden; }
+
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+
+    public String getProductName() { return productName; }
+    public void setProductName(String productName) { this.productName = productName; }
+
+    public String getWriterName() { return writerName; }
+    public void setWriterName(String writerName) { this.writerName = writerName; }
+
+    public String getWriterLoginId() { return writerLoginId; }
+    public void setWriterLoginId(String writerLoginId) { this.writerLoginId = writerLoginId; }
 }

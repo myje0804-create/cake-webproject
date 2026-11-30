@@ -67,6 +67,10 @@
           <p class="menu-card-title">문의 관리</p>
           <p class="menu-card-desc">고객 1:1 문의 확인 · 답변</p>
         </a>
+        <a class="menu-card" href="<%= ctx %>/admin/review">
+          <p class="menu-card-title">후기 관리</p>
+          <p class="menu-card-desc">고객 후기 확인 · 숨김 · 삭제 · 별점별 보기</p>
+        </a>
         <a class="menu-card" href="<%= ctx %>/admin/memberList.jsp">
           <p class="menu-card-title">회원 관리</p>
           <p class="menu-card-desc">전체 회원 목록 · 회원별 주문 이력</p>
