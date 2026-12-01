@@ -236,6 +236,47 @@
       background: #B57C84; color: #FFFFFF; cursor: pointer; transition: background 0.2s;
     }
     .btn-submit-custom:hover { background: #9E656D; }
+    /* ---------- AI 레터링 미리보기 (Cloudflare 이미지 AI) ---------- */
+    .ai-letter-box {
+      margin-top: 20px; padding-top: 20px; border-top: 1px dashed #E0D6CB;
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .ai-letter-btn {
+      width: 100%; max-width: 360px; padding: 13px 18px; border-radius: 999px;
+      border: 1.5px solid var(--ink, #2B2522); background: var(--orange, #F4C2CC);
+      color: var(--on-accent, #2B2522); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .ai-letter-btn:hover:not(:disabled) { background: var(--orange-hover, #ECAFBC); transform: translateY(-1px); }
+    .ai-letter-btn:disabled { opacity: 0.55; cursor: wait; }
+    .ai-letter-hint { margin: 0; font-size: 12.5px; color: #7A726B; }
+    .ai-letter-loading {
+      display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 600; color: var(--orange-dark, #B04F68);
+    }
+    .ai-letter-loading[hidden], .ai-letter-result[hidden], .ai-letter-error[hidden], .ai-letter-stale[hidden] { display: none; }
+    .ai-letter-dots { display: inline-flex; gap: 4px; }
+    .ai-letter-dots span {
+      width: 7px; height: 7px; border-radius: 50%; background: currentColor;
+      animation: aiLetterDot 1s infinite ease-in-out;
+    }
+    .ai-letter-dots span:nth-child(2) { animation-delay: 0.15s; }
+    .ai-letter-dots span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes aiLetterDot { 0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); } 40% { opacity: 1; transform: scale(1); } }
+    .ai-letter-result { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 8px; }
+    .ai-letter-label {
+      align-self: flex-start; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: var(--ink, #2B2522); color: var(--cream, #FBF8EE);
+    }
+    .ai-letter-result img {
+      width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 16px;
+      border: 1px solid #E6DFD5; box-shadow: 0 10px 24px rgba(44, 42, 41, 0.1); background: #F2EFE9;
+    }
+    .ai-letter-note { margin: 0; font-size: 12px; line-height: 1.5; color: #7A726B; text-align: left; }
+    .ai-letter-stale { margin: 0; font-size: 12.5px; font-weight: 600; color: var(--orange-dark, #B04F68); }
+    .ai-letter-error {
+      margin: 0; width: 100%; max-width: 360px; padding: 10px 14px; border-radius: 10px;
+      background: var(--danger-bg, #FCEDEB); color: var(--danger, #A3352C); font-size: 13px; text-align: left;
+    }
   </style>
 </head>
 <body>
@@ -274,6 +315,23 @@
           <span class="preview-badge" id="badgeDeco"></span>
         </div>
         <p class="preview-caption">케이크 사진 위에 선택하신 크림 색상과 레터링 문구가 실시간으로 겹쳐 표시돼요.</p>
+
+        <!-- AI 레터링 미리보기: 이미지 AI가 케이크 사진에 레터링을 직접 그려줌 (AiLetteringServlet) -->
+        <div class="ai-letter-box">
+          <button type="button" class="ai-letter-btn" id="aiLetterBtn">AI로 완성 모습 보기</button>
+          <p class="ai-letter-hint">입력한 문구와 크림 색상으로 AI가 이 케이크 사진에 레터링을 그려줘요</p>
+          <div class="ai-letter-loading" id="aiLetterLoading" hidden>
+            <span class="ai-letter-dots"><span></span><span></span><span></span></span>
+            AI가 케이크에 레터링을 그리는 중이에요
+          </div>
+          <p class="ai-letter-error" id="aiLetterError" hidden></p>
+          <div class="ai-letter-result" id="aiLetterResult" hidden>
+            <span class="ai-letter-label">AI 생성 이미지</span>
+            <img id="aiLetterImg" alt="AI가 레터링을 그린 케이크 예시">
+            <p class="ai-letter-stale" id="aiLetterStale" hidden>문구나 옵션이 바뀌었어요. 버튼을 눌러 다시 만들어 보세요.</p>
+            <p class="ai-letter-note">AI가 만든 예시 이미지라 글자 모양이 실제와 다를 수 있어요(특히 한글). 실제 케이크는 입력하신 문구 그대로 제작돼요.</p>
+          </div>
+        </div>
       </aside>
 
       <!-- ================= 오른쪽: 옵션 선택 및 주문 폼 ================= -->
@@ -574,6 +632,78 @@
       qtyInput.addEventListener('input', updateAll);
       pickupDate.addEventListener('change', updateAll);
       pickupTime.addEventListener('change', updateAll);
+
+      // ---------- AI 레터링 미리보기 (POST /ai/lettering) ----------
+      const aiLetterBtn = document.getElementById('aiLetterBtn');
+      const aiLetterLoading = document.getElementById('aiLetterLoading');
+      const aiLetterError = document.getElementById('aiLetterError');
+      const aiLetterResult = document.getElementById('aiLetterResult');
+      const aiLetterImg = document.getElementById('aiLetterImg');
+      const aiLetterStale = document.getElementById('aiLetterStale');
+      let aiLetterKey = null;   // 마지막으로 만든 이미지의 문구·옵션
+
+      function currentLetterKey() {
+        return [letteringInput.value.trim(), getSelected('color').name, getSelected('deco').name].join('|');
+      }
+      // 미리보기 사진을 496px 아래로 줄여 JPEG로 (AI 모델은 512px보다 작은 사진만 받고, 서버 자바는 WebP를 못 읽음)
+      function cakePhotoDataUrl() {
+        const img = document.querySelector('.preview-stage img.base-photo');
+        if (!img || !img.complete || !img.naturalWidth) return '';
+        const scale = Math.min(1, 496 / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        const g = canvas.getContext('2d');
+        g.fillStyle = '#FFFFFF';
+        g.fillRect(0, 0, canvas.width, canvas.height);
+        g.drawImage(img, 0, 0, canvas.width, canvas.height);
+        try { return canvas.toDataURL('image/jpeg', 0.9); } catch (e) { return ''; }
+      }
+      function showAiError(msg) {
+        aiLetterError.textContent = msg;
+        aiLetterError.hidden = false;
+      }
+
+      aiLetterBtn.addEventListener('click', async () => {
+        const text = letteringInput.value.trim();
+        aiLetterError.hidden = true;
+        if (!text) {
+          showAiError('레터링 문구를 먼저 입력해 주세요.');
+          letteringInput.focus();
+          return;
+        }
+        aiLetterBtn.disabled = true;
+        aiLetterLoading.hidden = false;
+        const key = currentLetterKey();
+        try {
+          const body = new URLSearchParams({
+            productId: '<%= productId %>',
+            lettering: text,
+            color: getSelected('color').name,
+            deco: getSelected('deco').name,
+            photo: cakePhotoDataUrl()
+          });
+          const res = await fetch('<%= ctx %>/ai/lettering', { method: 'POST', body: body });
+          const data = await res.json();
+          if (!data.ok) throw new Error(data.message || 'AI 이미지를 만들지 못했어요.');
+          aiLetterImg.src = data.image;
+          aiLetterKey = key;
+          aiLetterStale.hidden = true;
+          aiLetterResult.hidden = false;
+        } catch (e) {
+          showAiError(e.message || 'AI 이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+        } finally {
+          aiLetterBtn.disabled = false;
+          aiLetterLoading.hidden = true;
+        }
+      });
+
+      // 이미지를 만든 뒤 문구·옵션이 바뀌면 "다시 만들기" 안내
+      function markAiStale() {
+        if (aiLetterKey !== null) aiLetterStale.hidden = (currentLetterKey() === aiLetterKey);
+      }
+      letteringInput.addEventListener('input', markAiStale);
+      document.querySelectorAll('.opt-pills').forEach(g => g.addEventListener('click', markAiStale));
 
       // 페이지 로드 시 AI 추천 파라미터가 있으면 먼저 적용한 뒤 화면 전체 갱신
       applyAiRecommendations();
