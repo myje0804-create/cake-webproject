@@ -16,14 +16,15 @@
   <link rel="stylesheet" href="<%= ctx %>/css/header.css">
   <link rel="stylesheet" href="<%= ctx %>/css/footer.css">
   <link rel="stylesheet" href="<%= ctx %>/css/admin.css">
+  <link rel="stylesheet" href="<%= ctx %>/css/admin-table.css?v=2">
 </head>
 <body>
   <jsp:include page="/common/header.jsp" />
 
-  <main class="container" style="padding-block: 56px;">
+  <main class="container at-page">
     <h1 class="section-title">상품 관리</h1>
-    
-        <div class="tablestyle">
+
+        <div class="at-wrap">
         <%
   request.setCharacterEncoding("UTF-8");
  // String ctx = request.getContextPath();
@@ -65,55 +66,72 @@
   }
   %>
            
-           <table id="mylist">
+           <%
+             java.time.format.DateTimeFormatter dayFmt = java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd");
+             int productCount = (list == null) ? 0 : list.size();
+           %>
+           <div class="at-head">
+             <p>전체 상품 <strong><%= productCount %></strong>개 · 케이크와 추가 상품을 등록하고 수정·삭제할 수 있어요</p>
+             <div class="at-head-actions">
+               <a href="<%= ctx %>/admin/dashboard.jsp" class="at-back">← 관리자 홈</a>
+               <button type="button" class="at-btn primary" onclick="location.href='<%= ctx %>/admin/product?action=form'">+ 상품 추가</button>
+             </div>
+           </div>
+
+           <div class="at-box">
+           <table class="at-table">
+                  <thead>
                     <tr>
-                      <th scope="col">아이디</th> 
+                      <th scope="col">아이디</th>
+                      <th scope="col">사진</th>
+                      <th scope="col">이름</th>
                       <th scope="col">유형</th>
                       <th scope="col">카테고리</th>
-                      <th scope="col">이름</th>
                       <th scope="col">가격</th>
                       <th scope="col">설명</th>
-                      <th scope="col">케이크 이미지</th>
-                      <th scope="col">제조일</th>
-                      <th scope="col">수정</th>
-                      <th scope="col">삭제</th>
-                      
+                      <th scope="col">등록일</th>
+                      <th scope="col">관리</th>
                     </tr>
+                  </thead>
+                  <tbody>
                    <%
-                      if (list != null) {
+                      if (list != null && !list.isEmpty()) {
                         for (Product product : list) {
+                          String rawImg = product.getImageUrl();
+                          String imgPath = (rawImg != null) ? rawImg.trim() : "";
+                          if (imgPath.startsWith("/")) imgPath = imgPath.substring(1);
                     %>
                     <tr>
-                      <td><%= product.getProductId() %></td>
-                      <td><%= product.getType() %></td>
-                      <td><%= product.getCategory() %></td>
-                      <td><%= product.getName() %></td>
-                      <td><%= product.getPrice() %></td>
-                      <td><%= product.getDescription() %></td>
-                      <td><% String rawImg = product.getImageUrl();
-                             String imgPath = (rawImg != null) ? rawImg.trim() : "";
-                             if (imgPath.startsWith("/")) {
-                             imgPath = imgPath.substring(1);
-                             }  %>
+                      <td class="num"><%= product.getProductId() %></td>
+                      <td>
                           <% if (!imgPath.isEmpty()) { %>
-                            <img src="<%= request.getContextPath() %>/<%= imgPath %>" alt="<%= product.getName() %>" width="50" height="70">
+                            <img class="at-thumb" src="<%= ctx %>/<%= imgPath %>" alt="<%= HtmlUtil.escape(product.getName()) %>" loading="lazy" onerror="this.style.visibility='hidden'">
                           <% } else { %>
-                                  없음
-                          <% } %>  
-                    </td>
-                      <td><%= product.getCreatedAt() %></td>
-                      <td><button onclick="location.href='<%= ctx %>/admin/product?action=updateForm&productId=<%= product.getProductId() %>'">수정</button></td>
-                      <td><button type="button" onclick="cakeDelete( '<%=product.getProductId() %>', this)">삭제</button></td>
+                            <span class="muted">없음</span>
+                          <% } %>
+                      </td>
+                      <td><span class="at-name"><%= HtmlUtil.escape(product.getName()) %><% if (product.getBest()) { %><span class="at-badge best">Best</span><% } %></span></td>
+                      <td><span class="at-badge <%= "CAKE".equals(product.getType()) ? "dark" : "" %>"><%= product.getType() %></span></td>
+                      <td class="muted nowrap"><%= product.getCategory() == null ? "-" : product.getCategory() %></td>
+                      <td class="price"><%= HtmlUtil.won(product.getPrice()) %>원</td>
+                      <td class="desc"><%= product.getDescription() == null ? "" : HtmlUtil.escape(product.getDescription()) %></td>
+                      <td class="num"><%= product.getCreatedAt() == null ? "" : product.getCreatedAt().format(dayFmt) %></td>
+                      <td>
+                        <div class="at-actions">
+                          <button type="button" class="at-btn" onclick="location.href='<%= ctx %>/admin/product?action=updateForm&productId=<%= product.getProductId() %>'">수정</button>
+                          <button type="button" class="at-btn danger" onclick="cakeDelete( '<%=product.getProductId() %>', this)">삭제</button>
+                        </div>
+                      </td>
                     </tr>
                <%
                      }
-                   }
+                   } else {
                %>
-             <tr>
-              <td colspan="10"><button onclick="location.href='<%= ctx %>/admin/product?action=form'" id = "uploadProductbtn" >상품 추가</button></td>
-             </tr>  
-                  
-            </table>          
+                    <tr><td colspan="9" class="empty">등록된 상품이 없어요.</td></tr>
+               <% } %>
+                  </tbody>
+            </table>
+            </div>          
                
 
     </div>

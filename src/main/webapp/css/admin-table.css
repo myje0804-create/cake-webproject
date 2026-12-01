@@ -1,0 +1,64 @@
+/* =========================================================
+   admin-table.css — 관리자 표 화면 공통 스타일 (상품 관리 · 주문 관리, 예지)
+   색·글자 크기는 common.css 변수만 사용
+   admin.css의 button / textarea 기본 모양은 .at-page 안에서 덮어씀
+   ========================================================= */
+.at-page { padding-block: 56px; max-width: calc(var(--max-width) + 100px); }
+.at-wrap { display: flex; flex-direction: column; gap: 36px; }
+
+.at-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.at-head p { margin: 0; color: var(--ink-soft); font-size: var(--fs-md); }
+.at-head strong { color: var(--ink); }
+.at-head-actions { display: flex; align-items: center; gap: 16px; }
+.at-back { font-size: var(--fs-md); color: var(--ink-soft); }
+.at-back:hover { color: var(--ink); }
+
+.at-section { display: flex; flex-direction: column; gap: 14px; }
+.at-section h2 { margin: 0; font-size: var(--fs-4xl); }
+.at-section h2 small { margin-left: 8px; font-size: var(--fs-md); font-weight: 400; color: var(--ink-soft); }
+
+/* 표 */
+.at-box { overflow-x: auto; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); }
+.at-table { width: 100%; border-collapse: collapse; font-size: var(--fs-md); }
+.at-table th, .at-table td { padding: 15px 16px; text-align: left; vertical-align: middle; border-bottom: 1px solid var(--line); }
+.at-table th { background: var(--cream); font-size: var(--fs-base); font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
+.at-table tbody tr:last-child td { border-bottom: none; }
+.at-table tbody tr:hover td { background: var(--cream); }
+.at-table .nowrap { white-space: nowrap; }
+.at-table .num { white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+.at-table .strong { font-weight: 700; }
+.at-table .price { white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+.at-table .muted { color: var(--ink-soft); font-size: var(--fs-base); }
+.at-table .center { text-align: center; }
+.at-table .desc { min-width: 220px; max-width: 320px; color: var(--ink-soft); font-size: var(--fs-base); line-height: 1.55; }
+.at-table .lettering { font-family: var(--font-hand); font-size: var(--fs-xl); color: var(--orange-dark); }
+.at-table .empty { padding: 40px 16px; text-align: center; color: var(--ink-soft); }
+
+.at-thumb { display: block; width: 64px; min-width: 64px; height: 64px; border: 1.5px solid var(--ink); border-radius: 8px; object-fit: cover; background: var(--photo-bg); }
+.at-name { display: flex; align-items: center; gap: 8px; min-width: 180px; font-weight: 700; }
+
+/* 배지 */
+.at-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; background: var(--line); color: var(--ink-soft); }
+.at-badge.best { background: var(--orange); color: var(--on-accent); }
+.at-badge.dark { background: var(--ink); color: var(--cream); }
+
+/* 버튼 */
+.at-page .at-btn {
+  margin: 0; padding: 8px 18px; border: 1.5px solid var(--ink); border-radius: 999px;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: var(--fs-base); font-weight: 700;
+  white-space: nowrap; cursor: pointer; transition: background .15s, color .15s;
+}
+.at-page .at-btn:hover { background: var(--ink); color: var(--cream); }
+.at-page .at-btn.danger { border-color: var(--danger); color: var(--danger); }
+.at-page .at-btn.danger:hover { background: var(--danger); color: var(--white); }
+.at-page .at-btn.primary { padding: 11px 24px; border-color: var(--orange); background: var(--orange); color: var(--on-accent); font-size: var(--fs-md); }
+.at-page .at-btn.primary:hover { border-color: var(--orange-hover); background: var(--orange-hover); }
+.at-actions { display: flex; gap: 8px; }
+
+/* 주문 상태 바꾸기 */
+.at-status { display: inline-flex; align-items: center; gap: 8px; margin: 0; }
+.at-status select {
+  padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 8px;
+  background: var(--cream); font: inherit; font-size: var(--fs-base); color: var(--ink); cursor: pointer;
+}
+.at-status select:focus { outline: none; border-color: var(--orange-dark); background: var(--white); }
