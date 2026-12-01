@@ -7,7 +7,9 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import com.minecake.dto.CustomShowcase;
 import com.minecake.dto.Review;
@@ -15,23 +17,27 @@ import com.minecake.util.DBUtil;
 
 /**
  * ReviewDAO — 역할 B (예지)
- * 지금 있는 것: 상품 상세의 "다른 고객님들의 커스텀" 사진 모음, 관리자 후기 관리(목록·숨김·삭제)
+ * 지금 있는 것: 상품 상세의 "다른 고객님들의 커스텀" 사진 모음, 고객 후기 작성, 관리자 후기 관리(목록·숨김·삭제)
  * TODO: 후기 작성, 후기 목록, 메인 화면 최근 후기
  */
 public class ReviewDAO {
 
     /**
      * 이 상품을 주문한 고객들이 올린 사진 후기 + 그 주문의 옵션·레터링
-     * (숨김 처리된 후기, 사진 없는 후기는 제외)
+     * (숨김 처리된 후기는 제외, 사진 없는 후기는 상품 사진으로)
      */
     public List<CustomShowcase> findCustomShowcase(int productId, int limit) throws SQLException {
-        String sql = "SELECT r.review_id, r.image_url, r.rating, r.content, m.name AS writer_name, "
+        // 사진 없이 쓴 후기는 상품 사진으로 대신 보여줌
+        String sql = "SELECT r.review_id, COALESCE(r.image_url, p.image_url) AS image_url, r.rating, r.content, m.name AS writer_name, "
                    + "       oi.options, oi.lettering, o.pickup_date "
                    + "FROM review r "
                    + "JOIN member m ON r.member_id = m.member_id "
                    + "JOIN orders o ON r.order_id = o.order_id "
-                   + "LEFT JOIN order_item oi ON oi.order_id = r.order_id AND oi.product_id = r.product_id "
-                   + "WHERE r.product_id = ? AND r.is_hidden = FALSE AND r.image_url IS NOT NULL "
+                   + "JOIN product p ON r.product_id = p.product_id "
+                   // 한 주문에 같은 케이크가 여러 개면 첫 번째 것만 (후기가 겹쳐 보이지 않게)
+                   + "LEFT JOIN order_item oi ON oi.order_item_id = ("
+                   + "    SELECT MIN(x.order_item_id) FROM order_item x WHERE x.order_id = r.order_id AND x.product_id = r.product_id) "
+                   + "WHERE r.product_id = ? AND r.is_hidden = FALSE "
                    + "ORDER BY r.created_at DESC, r.review_id DESC "
                    + "LIMIT ?";
         try (Connection conn = DBUtil.getConnection();
@@ -55,6 +61,55 @@ public class ReviewDAO {
                 }
                 return list;
             }
+        }
+    }
+
+    /* =====================================================================
+       고객 후기 작성 (예지) — ReviewServlet, 마이페이지에서 사용
+       한 주문의 한 케이크에는 후기 1개만
+       ===================================================================== */
+
+    /** 이 주문의 이 케이크에 이미 후기를 썼는지 */
+    public boolean exists(int memberId, int orderId, int productId) throws SQLException {
+        String sql = "SELECT 1 FROM review WHERE member_id = ? AND order_id = ? AND product_id = ? LIMIT 1";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, memberId);
+            ps.setInt(2, orderId);
+            ps.setInt(3, productId);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
+    /** 내가 후기를 쓴 "주문번호:상품번호" 목록 (마이페이지 버튼 표시용) */
+    public Set<String> findReviewedKeys(int memberId) throws SQLException {
+        String sql = "SELECT order_id, product_id FROM review WHERE member_id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, memberId);
+            try (ResultSet rs = ps.executeQuery()) {
+                Set<String> keys = new HashSet<>();
+                while (rs.next()) keys.add(rs.getInt("order_id") + ":" + rs.getInt("product_id"));
+                return keys;
+            }
+        }
+    }
+
+    /** 후기 저장 */
+    public void insert(Review r) throws SQLException {
+        String sql = "INSERT INTO review (order_id, member_id, product_id, rating, content, image_url, is_hidden) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, FALSE)";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, r.getOrderId());
+            ps.setInt(2, r.getMemberId());
+            ps.setInt(3, r.getProductId());
+            ps.setInt(4, r.getRating());
+            ps.setString(5, r.getContent());
+            ps.setString(6, r.getImageUrl());
+            ps.executeUpdate();
         }
     }
 

@@ -21,3 +21,6 @@ src/main/webapp/WEB-INF/classes/
 # OS
 .DS_Store
 Thumbs.db
+
+# 고객이 올린 후기 사진 (각자 PC에서 테스트로 올린 것)
+src/main/webapp/images/reviews/user/

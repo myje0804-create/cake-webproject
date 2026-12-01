@@ -13,6 +13,7 @@ import java.util.UUID;
 
 import com.minecake.dao.CartDAO;
 import com.minecake.dao.OrderDAO;
+import com.minecake.dao.ReviewDAO;
 import com.minecake.dto.CartItem;
 import com.minecake.dto.Member;
 import com.minecake.dto.Order;
@@ -55,6 +56,7 @@ public class OrderServlet extends HttpServlet {
 
     private final OrderDAO orderDAO = new OrderDAO();
     private final CartDAO cartDAO = new CartDAO();
+    private final ReviewDAO reviewDAO = new ReviewDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -190,6 +192,7 @@ public class OrderServlet extends HttpServlet {
             throws ServletException, IOException, SQLException {
         req.setAttribute("orders", orderDAO.findByMember(user.getMemberId()));
         req.setAttribute("member", user);
+        req.setAttribute("reviewedKeys", reviewDAO.findReviewedKeys(user.getMemberId()));   // 후기 쓴 "주문:상품"
         req.setAttribute("msg", req.getParameter("msg"));
         req.getRequestDispatcher("/member/mypage.jsp").forward(req, resp);
     }
