@@ -18,6 +18,7 @@ public class Review {
     private String productName;
     private String writerName;
     private String writerLoginId;
+    private String lettering;   // 그 주문의 레터링 문구 (후기 목록 표시용)
 
     public Review() {}
 
@@ -53,6 +54,17 @@ public class Review {
 
     public String getWriterName() { return writerName; }
     public void setWriterName(String writerName) { this.writerName = writerName; }
+
+    public String getLettering() { return lettering; }
+    public void setLettering(String lettering) { this.lettering = lettering; }
+
+    /** 고객 화면용 이름 가리기: 김서은 → 김*은, 이도 → 이* */
+    public String getMaskedWriter() {
+        if (writerName == null || writerName.isEmpty()) return "고객";
+        if (writerName.length() == 1) return writerName;
+        if (writerName.length() == 2) return writerName.charAt(0) + "*";
+        return writerName.charAt(0) + "*".repeat(writerName.length() - 2) + writerName.charAt(writerName.length() - 1);
+    }
 
     public String getWriterLoginId() { return writerLoginId; }
     public void setWriterLoginId(String writerLoginId) { this.writerLoginId = writerLoginId; }

@@ -128,3 +128,154 @@
   .review-product { grid-template-columns: 64px minmax(0, 1fr); }
   .review-thumb { width: 64px; }
 }
+
+/* =========================================================
+   고객 후기 목록 (review/list.jsp)
+   ========================================================= */
+.rv-wrap { max-width: var(--max-width); margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+/* 요약 */
+.rv-summary {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 36px;
+  align-items: center;
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto 10px;
+  padding: 26px 34px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.rv-avg { text-align: center; }
+.rv-avg-num { margin: 0; font-size: var(--fs-title); font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.rv-avg-stars { margin: 6px 0; font-size: var(--fs-2xl); letter-spacing: 2px; color: var(--line); }
+.rv-avg-stars .on { color: var(--orange-dark); }
+.rv-avg-count { margin: 0; font-size: var(--fs-sm); color: var(--ink-soft); }
+.rv-avg-count strong { color: var(--ink); }
+.rv-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.rv-bars li { display: grid; grid-template-columns: 34px minmax(0, 1fr) 40px; gap: 10px; align-items: center; font-size: var(--fs-sm); }
+.rv-bar-label { color: var(--ink-soft); }
+.rv-bar { height: 10px; border-radius: 999px; background: var(--line); overflow: hidden; }
+.rv-bar span { display: block; height: 100%; border-radius: 999px; background: var(--orange); }
+.rv-bar-count { text-align: right; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+/* 보기 설정 */
+.rv-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.rv-tabs, .rv-sorts { display: flex; flex-wrap: wrap; gap: 8px; }
+.rv-tabs a {
+  padding: 7px 18px;
+  border: 1.5px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: var(--fs-base);
+  font-weight: 700;
+}
+.rv-tabs a.active { background: var(--ink); color: var(--cream); }
+.rv-sorts a { padding: 4px 4px; font-size: var(--fs-sm); color: var(--ink-soft); }
+.rv-sorts a + a::before { content: "·"; margin-right: 8px; color: var(--line); }
+.rv-sorts a.active { color: var(--ink); font-weight: 700; }
+.rv-result { margin: -8px 0 0; font-size: var(--fs-sm); color: var(--ink-soft); }
+.rv-result strong { color: var(--ink); }
+
+/* 후기 카드 */
+.rv-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 24px; }
+.rv-card {
+  display: flex;
+  flex-direction: column;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  overflow: hidden;
+}
+.rv-photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  border-bottom: 1.5px solid var(--ink);
+  background: var(--photo-bg);
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.rv-photo img { width: 100%; height: 100%; object-fit: cover; transition: transform .25s; }
+.rv-photo:hover img { transform: scale(1.04); }
+.rv-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 5px; min-width: 0; flex: 1; }
+.rv-stars { margin: 0; font-size: var(--fs-lg); letter-spacing: 1px; color: var(--line); }
+.rv-stars .on { color: var(--orange-dark); }
+.rv-product { font-weight: 700; font-size: var(--fs-base); overflow-wrap: anywhere; }
+a.rv-product:hover { color: var(--orange-dark); }
+.rv-lettering { margin: 0; font-family: var(--font-hand); font-size: var(--fs-lg); color: var(--orange-dark); overflow-wrap: anywhere; }
+.rv-content {
+  margin: 2px 0 4px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--ink-soft);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.rv-meta { margin: auto 0 0; display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-xs); color: var(--ink-soft); }
+
+.rv-empty { padding: 48px 24px; border: 1.5px dashed var(--ink); border-radius: var(--radius); background: var(--paper); text-align: center; color: var(--ink-soft); display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.rv-empty p { margin: 0; }
+
+/* 페이지 번호 */
+.rv-pager { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.rv-pager a, .rv-pager span {
+  min-width: 38px;
+  padding: 6px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+.rv-pager span { border-color: transparent; background: none; color: var(--ink-soft); }
+.rv-pager a:hover { border-color: var(--ink); }
+.rv-pager a.active { border-color: var(--ink); background: var(--ink); color: var(--cream); font-weight: 700; }
+
+/* 크게 보기 */
+.rv-dialog {
+  width: min(860px, calc(100% - 32px));
+  max-height: calc(100% - 48px);
+  padding: 0;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--ink);
+  overflow: auto;
+}
+.rv-dialog[open] { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+.rv-dialog::backdrop { background: var(--overlay); }
+.rv-dialog-photo { background: var(--photo-bg); min-height: 280px; }
+.rv-dialog-photo img { width: 100%; height: 100%; max-height: 80vh; object-fit: cover; display: block; }
+.rv-dialog-body { padding: 30px 28px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.rv-dialog-body [hidden] { display: none; }
+.rv-dialog-content { margin: 6px 0; font-size: var(--fs-md); line-height: 1.7; white-space: pre-line; overflow-wrap: anywhere; }
+.rv-dialog-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  z-index: 1;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+@media (max-width: 1100px) { .rv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .rv-summary { grid-template-columns: 1fr; gap: 18px; padding: 22px 18px; }
+  .rv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .rv-dialog[open] { grid-template-columns: 1fr; }
+}
