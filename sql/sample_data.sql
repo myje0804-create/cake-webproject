@@ -419,3 +419,14 @@ UNLOCK TABLES;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2026-11-25  0:05:12
+
+USE minecake;
+
+INSERT IGNORE INTO product (product_id, type, category, name, price, description, image_url, is_best) VALUES
+(171, 'ADDON', NULL, '파티 초 & 미니 캔들 모음 세트', 2500, '케이크 위에 꽂아 생일이나 기념일 분위기를 살리는 컬러 초와 소품 세트입니다.', '/images/addons/addon_8.jpg', 0),
+(172, 'ADDON', NULL, '블랙 HBD 호일 풍선 & 리본 가랜드', 3500, '파티 벽면이나 테이블 연출에 어울리는 블랙 HBD 풍선과 리본 장식 세트입니다.', '/images/addons/addon_9.jpg', 0),
+(173, 'ADDON', NULL, '네이비 골드 HAPPY BIRTHDAY 가랜드', 2500, '깔끔한 네이비와 골드 톤으로 생일 파티 분위기를 연출하는 배너 가랜드입니다.', '/images/addons/addon_10.jpg', 0),
+(174, 'ADDON', NULL, '귀여운 고양이 HAPPY BIRTHDAY 가랜드', 3000, '알록달록한 고양이 일러스트가 들어간 생일 파티용 가랜드입니다.', '/images/addons/addon_11.jpg', 0),
+(175, 'ADDON', NULL, '파스텔 별 스티커 & 메시지 봉투 세트', 2000, '케이크와 함께 선물할 때 마음을 전하기 좋은 봉투와 스티커 세트입니다.', '/images/addons/addon_12.jpg', 0),
+(176, 'ADDON', NULL, '파티 포토부스 프레임 & 소품 세트', 4000, '기념일 사진 촬영에 활용할 수 있는 프레임과 핸드 소품 세트입니다.', '/images/addons/addon_13.jpg', 0),
+(177, 'ADDON', NULL, '핑크 보석 실버 파티 왕관', 3500, '생일이나 브라이덜 샤워에서 포인트로 쓰기 좋은 실버 티아라 왕관입니다.', '/images/addons/addon_14.jpg', 0);
