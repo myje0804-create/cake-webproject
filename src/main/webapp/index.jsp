@@ -189,7 +189,7 @@
       </div>
 
       <div class="center-btn">
-        <a href="<%= ctx %>/review/list.jsp" class="btn">후기 더보기</a>
+        <a href="<%= ctx %>/review?action=list" class="btn">후기 더보기</a>
       </div>
     </section>
 

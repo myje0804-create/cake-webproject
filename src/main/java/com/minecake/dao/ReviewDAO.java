@@ -114,6 +114,86 @@ public class ReviewDAO {
     }
 
     /* =====================================================================
+       고객 후기 목록 (예지) — /review?action=list
+       공개 후기만 · sort: latest(최신순) | high(별점 높은순) | low(별점 낮은순)
+       photoOnly: 고객이 올린 실제 사진 후기만 (/images/reviews/...)
+       ===================================================================== */
+
+    /** 후기 목록 (페이지 단위) */
+    public List<Review> findPublic(String sort, boolean photoOnly, int offset, int limit) throws SQLException {
+        String order;
+        if ("high".equals(sort)) order = "r.rating DESC, r.created_at DESC, r.review_id DESC";
+        else if ("low".equals(sort)) order = "r.rating ASC, r.created_at DESC, r.review_id DESC";
+        else order = "r.created_at DESC, r.review_id DESC";
+
+        String sql = "SELECT r.review_id, r.order_id, r.member_id, r.product_id, r.rating, r.content, r.created_at, "
+                   + "       COALESCE(r.image_url, p.image_url) AS image_url, "
+                   + "       p.name AS product_name, m.name AS writer_name, oi.lettering "
+                   + "FROM review r "
+                   + "JOIN product p ON r.product_id = p.product_id "
+                   + "JOIN member m ON r.member_id = m.member_id "
+                   + "LEFT JOIN order_item oi ON oi.order_item_id = ("
+                   + "    SELECT MIN(x.order_item_id) FROM order_item x WHERE x.order_id = r.order_id AND x.product_id = r.product_id) "
+                   + publicWhere(photoOnly)
+                   + "ORDER BY " + order + " "
+                   + "LIMIT ? OFFSET ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, limit);
+            ps.setInt(2, offset);
+            try (ResultSet rs = ps.executeQuery()) {
+                List<Review> list = new ArrayList<>();
+                while (rs.next()) {
+                    Review r = new Review();
+                    r.setReviewId(rs.getInt("review_id"));
+                    r.setOrderId(rs.getInt("order_id"));
+                    r.setMemberId(rs.getInt("member_id"));
+                    r.setProductId(rs.getInt("product_id"));
+                    r.setRating(rs.getInt("rating"));
+                    r.setContent(rs.getString("content"));
+                    r.setImageUrl(rs.getString("image_url"));
+                    Timestamp t = rs.getTimestamp("created_at");
+                    if (t != null) r.setCreatedAt(t.toLocalDateTime());
+                    r.setProductName(rs.getString("product_name"));
+                    r.setWriterName(rs.getString("writer_name"));
+                    r.setLettering(rs.getString("lettering"));
+                    list.add(r);
+                }
+                return list;
+            }
+        }
+    }
+
+    /** 공개 후기 개수 */
+    public int countPublic(boolean photoOnly) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM review r " + publicWhere(photoOnly);
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            return rs.next() ? rs.getInt(1) : 0;
+        }
+    }
+
+    /** 별점별 개수 (공개 후기) — [1]~[5]에 각 별점 개수, [0]은 안 씀 */
+    public int[] countByRating() throws SQLException {
+        String sql = "SELECT rating, COUNT(*) FROM review WHERE is_hidden = FALSE GROUP BY rating";
+        int[] counts = new int[6];
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                int star = rs.getInt(1);
+                if (star >= 1 && star <= 5) counts[star] = rs.getInt(2);
+            }
+        }
+        return counts;
+    }
+
+    private String publicWhere(boolean photoOnly) {
+        return "WHERE r.is_hidden = FALSE " + (photoOnly ? "AND r.image_url LIKE '/images/reviews/%' " : "");
+    }
+
+    /* =====================================================================
        관리자 후기 관리 (예지) — AdminReviewServlet에서 사용
        status: "all" | "visible"(공개) | "hidden"(숨김)
        star  : "all" | "5" | "4" | "3" | "low"(1~2점)

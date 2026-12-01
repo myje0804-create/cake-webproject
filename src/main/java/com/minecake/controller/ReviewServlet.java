@@ -27,6 +27,7 @@ import jakarta.servlet.http.Part;
 /**
  * ReviewServlet — 고객 후기 작성 (예지)
  *
+ * GET  /review?action=list&sort=latest|high|low&photo=1&page=1   후기 목록 (로그인 필요 없음) → review/list.jsp
  * GET  /review?action=write&orderId=9&productId=77   후기 쓰기 화면 → review/write.jsp
  * POST /review  (multipart) orderId, productId, rating(1~5), content, photo(선택)
  *        → 저장 후 마이페이지로 (redirect)
@@ -38,6 +39,7 @@ import jakarta.servlet.http.Part;
 @MultipartConfig(maxFileSize = 5 * 1024 * 1024, maxRequestSize = 6 * 1024 * 1024)
 public class ReviewServlet extends HttpServlet {
 
+    public static final int PAGE_SIZE = 12;
     public static final int MIN_CONTENT = 10;
     public static final int MAX_CONTENT = 500;
     private static final String UPLOAD_DIR = "/images/reviews/user";
@@ -49,6 +51,12 @@ public class ReviewServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
         String ctx = req.getContextPath();
+
+        if (!"write".equals(req.getParameter("action"))) {   // 기본: 후기 목록
+            list(req, resp);
+            return;
+        }
+
         int orderId = toInt(req.getParameter("orderId"));
         int productId = toInt(req.getParameter("productId"));
 
@@ -124,6 +132,32 @@ public class ReviewServlet extends HttpServlet {
             resp.sendRedirect(ctx + "/order?action=mypage&msg=reviewed#o" + orderId);
         } catch (SQLException e) {
             throw new ServletException("후기를 저장하지 못했어요.", e);
+        }
+    }
+
+    /** 후기 목록 — 누구나 볼 수 있음 */
+    private void list(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+        String sort = req.getParameter("sort");
+        if (!"high".equals(sort) && !"low".equals(sort)) sort = "latest";
+        boolean photoOnly = "1".equals(req.getParameter("photo"));
+        int page = Math.max(1, toInt(req.getParameter("page")));
+
+        try {
+            int total = reviewDAO.countPublic(photoOnly);
+            int totalPages = Math.max(1, (total + PAGE_SIZE - 1) / PAGE_SIZE);
+            if (page > totalPages) page = totalPages;
+
+            req.setAttribute("reviews", reviewDAO.findPublic(sort, photoOnly, (page - 1) * PAGE_SIZE, PAGE_SIZE));
+            req.setAttribute("sort", sort);
+            req.setAttribute("photoOnly", photoOnly);
+            req.setAttribute("page", page);
+            req.setAttribute("totalPages", totalPages);
+            req.setAttribute("filteredCount", total);
+            req.setAttribute("ratingCounts", reviewDAO.countByRating());
+            req.setAttribute("avgRating", reviewDAO.findAverageRating());
+            req.getRequestDispatcher("/review/list.jsp").forward(req, resp);
+        } catch (SQLException e) {
+            throw new ServletException("후기 목록을 불러오지 못했어요.", e);
         }
     }
 
