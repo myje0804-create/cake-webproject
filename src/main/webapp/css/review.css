@@ -1,0 +1,130 @@
+/* =========================================================
+   review.css — 고객 후기 작성 (review/write.jsp, 예지)
+   색·글꼴·글자 크기는 common.css 변수만 사용
+   ========================================================= */
+.review-page { padding-block: 56px; }
+
+.review-form {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 32px 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.review-error {
+  margin: 0;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* 케이크 정보 */
+.review-product {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.review-thumb {
+  width: 84px;
+  aspect-ratio: 1;
+  max-width: 100%;
+  border: 1.5px solid var(--ink);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--photo-bg);
+}
+.review-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.review-product-name { margin: 0 0 4px; font-size: var(--fs-lg); font-weight: 700; }
+.review-product-sub { margin: 2px 0 0; font-size: var(--fs-sm); color: var(--ink-soft); overflow-wrap: anywhere; }
+.review-product-lettering { margin: 2px 0 0; font-family: var(--font-hand); font-size: var(--fs-lettering); color: var(--orange-dark); }
+
+/* 항목 공통 */
+.review-field { margin: 0; padding: 0; border: none; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.review-label { display: flex; align-items: center; gap: 8px; padding: 0; font-size: var(--fs-md); font-weight: 700; }
+.req, .opt { padding: 1px 8px; border-radius: 999px; font-size: var(--fs-2xs); font-weight: 700; }
+.req { background: var(--orange); color: var(--on-accent); }
+.opt { background: var(--line); color: var(--ink-soft); }
+.review-count { margin-left: auto; font-size: var(--fs-xs); font-weight: 400; color: var(--ink-soft); }
+.review-count.ok { color: var(--success-soft); }
+
+/* 별점: 오른쪽부터 5→1 순서로 두고 row-reverse로 뒤집어서, 고른 별 "왼쪽까지" 색칠 */
+.star-picker { display: inline-flex; flex-direction: row-reverse; justify-content: flex-end; gap: 4px; }
+.star-picker input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.star-picker label {
+  font-size: 38px;
+  line-height: 1;
+  color: var(--line);
+  cursor: pointer;
+  transition: color .12s, transform .12s;
+}
+.star-picker label:hover,
+.star-picker label:hover ~ label,
+.star-picker input:checked ~ label { color: var(--orange-dark); }
+.star-picker label:hover { transform: scale(1.12); }
+.star-picker input:focus-visible + label { outline: 2px solid var(--orange-dark); outline-offset: 2px; border-radius: 4px; }
+.star-word { margin: 0; font-size: var(--fs-sm); font-weight: 700; color: var(--orange-dark); }
+
+/* 내용 */
+.review-field textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--cream);
+  font: inherit;
+  line-height: 1.6;
+  color: var(--ink);
+  resize: vertical;
+}
+.review-field textarea:focus { outline: none; border-color: var(--orange-dark); background: var(--white); }
+
+/* 사진 */
+.photo-drop {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 150px;
+  border: 1.5px dashed var(--ink);
+  border-radius: 10px;
+  background: var(--cream);
+  cursor: pointer;
+  overflow: hidden;
+}
+.photo-drop:hover { background: var(--white); }
+.photo-drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.photo-empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 20px; text-align: center; pointer-events: none; }
+.photo-empty strong { font-size: var(--fs-base); }
+.photo-empty small { font-size: var(--fs-xs); color: var(--ink-soft); }
+.photo-empty[hidden], #photoPreview[hidden], .photo-remove[hidden] { display: none; }
+#photoPreview { width: 100%; max-height: 320px; object-fit: contain; pointer-events: none; }
+.photo-remove {
+  align-self: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: var(--fs-sm);
+  color: var(--ink-soft);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.review-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+@media (max-width: 760px) {
+  .review-form { padding: 22px 18px; }
+  .review-product { grid-template-columns: 64px minmax(0, 1fr); }
+  .review-thumb { width: 64px; }
+}

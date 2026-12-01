@@ -194,3 +194,14 @@
   .order-item-price { grid-column: 2; }
   .complete-info { grid-template-columns: 1fr; gap: 4px; }
 }
+
+/* ---------- 마이페이지: 후기 쓰기 버튼 (픽업 완료 주문) ---------- */
+.order-alert.success { background: var(--success-bg); color: var(--success); }
+.order-card { scroll-margin-top: 110px; }
+.order-item-side { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.review-write-btn { padding: 7px 16px; font-size: var(--fs-sm); white-space: nowrap; }
+.review-done { font-size: var(--fs-sm); font-weight: 700; color: var(--orange-dark); white-space: nowrap; }
+.review-done:hover { text-decoration: underline; }
+@media (max-width: 760px) {
+  .order-item-side { grid-column: 2; align-items: flex-start; }
+}
