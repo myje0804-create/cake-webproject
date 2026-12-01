@@ -43,9 +43,15 @@ public class MemberServlet extends HttpServlet {
             return;
         }
         // 그 외 GET 요청은 로그인 화면으로
+        if ("edit".equals(action)) {
+         try {
+            showEditForm(req, resp);
+        } catch (SQLException e) {
+            throw new ServletException("회원 정보를 불러오는 중 오류가 났어요.", e);
+            } return;
+        }
         resp.sendRedirect(req.getContextPath() + "/member/login.jsp");
     }
-
     @Override
     protected void doPost(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
         req.setCharacterEncoding("UTF-8");
@@ -56,6 +62,8 @@ public class MemberServlet extends HttpServlet {
                 join(req, resp);
             } else if ("login".equals(action)) {
                 login(req, resp);
+            } else if ("edit".equals(action)) {
+                edit(req, resp);
             } else {
                 resp.sendError(HttpServletResponse.SC_BAD_REQUEST, "알 수 없는 요청이에요.");
             }
@@ -151,5 +159,73 @@ public class MemberServlet extends HttpServlet {
 
     private String trim(String s) {
         return s == null ? "" : s.trim();
+    }
+    // ---------------- 내 정보 수정 화면 ----------------
+private void showEditForm(HttpServletRequest req, HttpServletResponse resp)
+        throws ServletException, IOException, SQLException {
+    HttpSession session = req.getSession(false);
+    Member loginUser = (session != null) ? (Member) session.getAttribute("loginUser") : null;
+    if (loginUser == null) {
+        resp.sendRedirect(req.getContextPath() + "/member/login.jsp");
+        return;
+    }
+
+    Member latest = memberDAO.findById(loginUser.getMemberId());
+    req.setAttribute("member", latest != null ? latest : loginUser);
+    req.getRequestDispatcher("/member/edit.jsp").forward(req, resp);
+}
+
+// ---------------- 내 정보 수정 처리 ----------------
+private void edit(HttpServletRequest req, HttpServletResponse resp)
+        throws ServletException, IOException, SQLException {
+    HttpSession session = req.getSession(false);
+    Member loginUser = (session != null) ? (Member) session.getAttribute("loginUser") : null;
+    if (loginUser == null) {
+        resp.sendRedirect(req.getContextPath() + "/member/login.jsp");
+        return;
+    }
+
+    String name = trim(req.getParameter("name"));
+    String phone = trim(req.getParameter("phone"));
+    String email = trim(req.getParameter("email"));
+    String password = req.getParameter("password");
+    String passwordConfirm = req.getParameter("passwordConfirm");
+
+    String error = null;
+    if (name.isEmpty()) {
+        error = "이름을 입력해 주세요.";
+    } else if (!phone.isEmpty() && !phone.matches("[0-9\\-]{9,13}")) {
+        error = "전화번호는 숫자와 - 만 입력해 주세요. (예: 010-1234-5678)";
+    } else if (password != null && !password.isEmpty()) {
+        if (password.length() < 6) {
+            error = "새 비밀번호는 6자 이상으로 입력해 주세요.";
+        } else if (!password.equals(passwordConfirm)) {
+            error = "새 비밀번호 확인이 일치하지 않아요.";
+        }
+    }
+
+    Member formMember = new Member();
+    formMember.setMemberId(loginUser.getMemberId());
+    formMember.setLoginId(loginUser.getLoginId());
+    formMember.setRole(loginUser.getRole());
+    formMember.setName(name);
+    formMember.setPhone(phone.isEmpty() ? null : phone);
+    formMember.setEmail(email.isEmpty() ? null : email);
+
+    if (error != null) {
+        req.setAttribute("error", error);
+        req.setAttribute("member", formMember);
+        req.getRequestDispatcher("/member/edit.jsp").forward(req, resp);
+        return;
+    }
+
+    String newRawPassword = (password != null && !password.isEmpty()) ? password : null;
+    memberDAO.updateProfile(formMember, newRawPassword); // DAO 메서드명은 실제 구현에 맞게 조정
+
+    Member updatedUser = memberDAO.findById(loginUser.getMemberId());
+    if (updatedUser != null) {
+        session.setAttribute("loginUser", updatedUser);
+    }
+    resp.sendRedirect(req.getContextPath() + "/member?action=edit&updated=1");
     }
 }

@@ -52,3 +52,112 @@
 @media (max-width: 480px) {
   .member-card { padding: 28px 20px 22px; }
 }
+.edit-page {
+  padding-block: 56px;
+}
+
+.edit-card {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 32px 28px;
+  background: #ffffff;
+  border: 1px solid #ece6df;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+}
+
+.edit-title {
+  margin: 0 0 24px;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2b2118;
+}
+
+.edit-msg {
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.edit-msg--success {
+  background: #eef8f1;
+  color: #1e6b38;
+  border: 1px solid #bfe5cb;
+}
+
+.edit-msg--error {
+  background: #fff2f0;
+  color: #b42318;
+  border: 1px solid #f7c5be;
+}
+
+.edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.edit-field label {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #3d3126;
+}
+
+.edit-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 14px;
+  font-size: 0.95rem;
+  color: #222222;
+  background: #ffffff;
+  border: 1px solid #d8cfc4;
+  border-radius: 10px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.edit-field input:focus {
+  outline: none;
+  border-color: #c97a5b;
+  box-shadow: 0 0 0 3px rgba(201, 122, 91, 0.15);
+}
+
+.edit-field input[readonly] {
+  background: #f7f4f0;
+  color: #7a6f64;
+  cursor: not-allowed;
+}
+
+.edit-field input::placeholder {
+  color: #9e9489;
+  font-size: 0.88rem;
+}
+
+.edit-submit {
+  margin-top: 6px;
+  width: 100%;
+  padding: 13px 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  background: #f1b8e0;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, transform 0.05s ease;
+}
+
+.edit-submit:hover {
+  background: #b187a5;
+}
+
+.edit-submit:active {
+  transform: translateY(1px);
+}
