@@ -161,3 +161,15 @@
 .edit-submit:active {
   transform: translateY(1px);
 }
+
+/* ---------- 소셜 로그인 (구글) ---------- */
+.social-divider { display: flex; align-items: center; gap: 12px; margin: 22px 0 14px; font-size: var(--fs-sm); color: var(--ink-soft); }
+.social-divider::before, .social-divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.btn-google {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 12px 18px; border: 1.5px solid var(--ink); border-radius: 999px;
+  background: var(--white); color: var(--ink); font-size: var(--fs-md); font-weight: 700;
+  transition: background .15s, box-shadow .15s;
+}
+.btn-google:hover { background: var(--cream); box-shadow: 3px 3px 0 var(--ink); }
+.social-hint { margin: 8px 0 0; text-align: center; font-size: var(--fs-xs); color: var(--ink-soft); }

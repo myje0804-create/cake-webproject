@@ -43,6 +43,8 @@
 
     <% if ("already".equals(msg)) { %>
       <p class="order-alert info">이미 처리된 주문이에요. 아래 주문 내역을 확인해 주세요.</p>
+    <% } else if ("welcome".equals(msg)) { %>
+      <p class="order-alert success">구글 계정으로 가입됐어요! 픽업 안내를 위해 [내 정보 수정]에서 연락처를 넣어 주세요.</p>
     <% } else if ("reviewed".equals(msg)) { %>
       <p class="order-alert success">후기를 남겨 주셔서 감사해요! 케이크 상세 페이지에서 확인할 수 있어요.</p>
     <% } else if ("reviewdone".equals(msg)) { %>
