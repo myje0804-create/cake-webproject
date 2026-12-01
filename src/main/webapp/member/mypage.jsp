@@ -32,12 +32,12 @@
   <link rel="stylesheet" href="<%= ctx %>/css/common.css">
   <link rel="stylesheet" href="<%= ctx %>/css/header.css">
   <link rel="stylesheet" href="<%= ctx %>/css/footer.css">
-  <link rel="stylesheet" href="<%= ctx %>/css/order.css?v=2">
+  <link rel="stylesheet" href="<%= ctx %>/css/order.css?v=3">
 </head>
 <body>
   <jsp:include page="/common/header.jsp" />
 
-  <main class="container order-page">
+  <main class="container order-page mypage-page">
     <h1 class="section-title">마이페이지</h1>
     <p class="section-sub">주문한 케이크가 지금 어디까지 만들어졌는지 확인해 보세요</p>
 
