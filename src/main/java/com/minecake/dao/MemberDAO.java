@@ -135,5 +135,31 @@ public class MemberDAO {
                 return m;
             }
         }
+        }
+        /** 고객 본인 정보 수정 (새 비밀번호가 null이 아니면 비밀번호도 SHA-256으로 갱신) */
+public int updateProfile(Member m, String newRawPassword) throws SQLException {
+    boolean changePassword = (newRawPassword != null && !newRawPassword.isEmpty());
+
+    String sql = changePassword
+            ? "UPDATE member SET password = ?, name = ?, phone = ?, email = ? WHERE member_id = ?"
+            : "UPDATE member SET name = ?, phone = ?, email = ? WHERE member_id = ?";
+
+    try (Connection conn = DBUtil.getConnection();
+         PreparedStatement ps = conn.prepareStatement(sql)) {
+        if (changePassword) {
+            ps.setString(1, PasswordUtil.hash(newRawPassword));
+            ps.setString(2, m.getName());
+            ps.setString(3, m.getPhone());
+            ps.setString(4, m.getEmail());
+            ps.setInt(5, m.getMemberId());
+        } else {
+            ps.setString(1, m.getName());
+            ps.setString(2, m.getPhone());
+            ps.setString(3, m.getEmail());
+            ps.setInt(4, m.getMemberId());
+        }
+        return ps.executeUpdate();
+    }
+
     }
 }
