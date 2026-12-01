@@ -205,3 +205,44 @@
 @media (max-width: 760px) {
   .order-item-side { grid-column: 2; align-items: flex-start; }
 }
+
+/* ---------- 마이페이지 크게 (가로 폭·두께·글자 전체 확대, 예지) ---------- */
+.mypage-page { max-width: calc(var(--max-width) + 100px); }
+.mypage-layout { grid-template-columns: 330px minmax(0, 1fr); gap: 40px; }
+
+/* 왼쪽 내 정보 */
+.mypage-layout .profile-card { padding: 36px 32px; border-width: 2px; }
+.mypage-layout .profile-name { font-size: var(--fs-title-md); margin-bottom: 6px; }
+.mypage-layout .profile-id { font-size: var(--fs-base); margin-bottom: 24px; }
+.mypage-layout .profile-card .buyer-list { grid-template-columns: 76px 1fr; gap: 14px 16px; font-size: var(--fs-md); margin-bottom: 26px; }
+.mypage-layout .profile-card .btn { padding: 12px 20px; font-size: var(--fs-md); }
+
+/* 오른쪽 주문 카드 */
+.mypage-layout .order-list { gap: 26px; }
+.mypage-layout .order-card { padding: 32px 36px; gap: 24px; border-width: 2px; }
+.mypage-layout .order-no { font-size: var(--fs-2xl); }
+.mypage-layout .order-no small { font-size: var(--fs-base); margin-left: 10px; }
+.mypage-layout .status-badge { padding: 6px 18px; font-size: var(--fs-base); }
+.mypage-layout .status-steps { gap: 8px; }
+.mypage-layout .status-steps li { padding-top: 18px; font-size: var(--fs-base); }
+.mypage-layout .status-steps li::before { height: 8px; border-radius: 4px; }
+.mypage-layout .order-items { gap: 20px; }
+.mypage-layout .order-item { grid-template-columns: 100px minmax(0, 1fr) auto; gap: 22px; }
+.mypage-layout .order-thumb { width: 100px; border-radius: 10px; }
+.mypage-layout .order-item-name { font-size: var(--fs-xl); margin-bottom: 6px; }
+.mypage-layout .order-item-sub { font-size: var(--fs-base); }
+.mypage-layout .order-item-lettering { font-size: var(--fs-3xl); }
+.mypage-layout .order-item-price { font-size: var(--fs-xl); }
+.mypage-layout .review-write-btn { padding: 9px 20px; font-size: var(--fs-base); }
+.mypage-layout .review-done { font-size: var(--fs-base); }
+.mypage-layout .order-card-foot { padding-top: 18px; font-size: var(--fs-lg); }
+.mypage-layout .order-card-foot strong { font-size: var(--fs-2xl); }
+
+@media (max-width: 900px) {
+  .mypage-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .mypage-layout .order-card { padding: 22px 18px; }
+  .mypage-layout .order-item { grid-template-columns: 64px minmax(0, 1fr); gap: 14px; }
+  .mypage-layout .order-thumb { width: 64px; }
+}
