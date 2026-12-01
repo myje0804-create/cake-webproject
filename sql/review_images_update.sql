@@ -2,7 +2,8 @@
 -- 소은 review_data.sql(#24)의 "3. 리뷰 사진·작성자 다양화"를 우리 DB에 맞게 고친 버전 (예지)
 --  - 리뷰를 새로 넣지 않음 (이미 211개 있음 → 중복 방지)
 --  - member_id 1~8 고정 대신 reviewer1~8 계정을 login_id로 찾아서 사용 (admin·yeji 계정 안 건드림)
---  - 샘플 리뷰어(reviewer%)가 쓴 리뷰만 수정, 여러 번 실행해도 결과 같음
+--  - 예시 리뷰만 수정(고객이 쓴 후기는 그대로), 여러 번 실행해도 결과 같음
+--  - 소은 원래 review_data.sql을 이미 실행한 DB도 OK (admin·본인에게 붙은 예시 리뷰 → 리뷰어로 옮김)
 --  - 깃에 없는 사진 4장(review_85_2, 33_3, 64_3, 135_1)은 아예 쓰지 않음
 --    (85 → 사진 1장 그룹, 33·64 → 사진 2장 그룹, 135 → 제외해서 상품 사진 그대로)
 -- =====================================================================
@@ -25,13 +26,16 @@ SELECT member_id, CAST(SUBSTRING(login_id, 9) AS UNSIGNED) - 1 AS k
 FROM member
 WHERE login_id IN ('reviewer1','reviewer2','reviewer3','reviewer4','reviewer5','reviewer6','reviewer7','reviewer8');
 
--- 3) 상품별 리뷰 순번(rn) 매기기 (샘플 리뷰어가 쓴 리뷰만)
+-- 3) 상품별 리뷰 순번(rn) 매기기 (예시 리뷰만 — 문장으로 찾음)
+--    소은 원래 SQL 때문에 admin·본인 계정으로 붙어 있던 예시 리뷰도 여기서 리뷰어에게 옮겨짐
+--    고객이 직접 쓴 후기는 문장이 달라서 건드리지 않음
 DROP TEMPORARY TABLE IF EXISTS rv_rn;
 CREATE TEMPORARY TABLE rv_rn AS
 SELECT r.review_id, r.product_id,
        ROW_NUMBER() OVER (PARTITION BY r.product_id ORDER BY r.review_id) AS rn
 FROM review r
-JOIN member m ON m.member_id = r.member_id AND m.login_id LIKE 'reviewer%';
+WHERE r.content LIKE '% 주문했는데 디자인이 깔끔하고 맛도 무난하게 좋아서 기념일에 잘 어울렸어요.'
+   OR r.content LIKE '% 사진이랑 비슷하게 나와서 만족스러웠고 픽업도 수월했습니다.';
 
 -- 4) 사진 2장 있는 상품
 UPDATE review r
