@@ -63,7 +63,6 @@ public class AdminMemberServlet extends HttpServlet {
         } catch (SQLException e) {
             throw new ServletException("회원 목록 또는 주문 내역 조회 중 오류가 발생했습니다.", e);
         }
-        // TODO: action 값에 따라 DAO 호출 → req.setAttribute(...) → JSP로 forward
     }
 
     @Override
