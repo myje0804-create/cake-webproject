@@ -18,7 +18,6 @@ import com.minecake.util.DBUtil;
 /**
  * ReviewDAO — 역할 B (예지)
  * 지금 있는 것: 상품 상세의 "다른 고객님들의 커스텀" 사진 모음, 고객 후기 작성, 관리자 후기 관리(목록·숨김·삭제)
- * TODO: 후기 작성, 후기 목록, 메인 화면 최근 후기
  */
 public class ReviewDAO {
 

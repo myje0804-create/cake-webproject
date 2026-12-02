@@ -78,10 +78,8 @@ public class AiLetteringServlet extends HttpServlet {
         try {
             if (photoBytes != null) {
                 session.setAttribute("aiLetteringAt", now);
-                // guided=1: 브라우저가 사진 위에 문구를 미리 정확히 써서 보냄 → AI는 글씨를 "꾸미기"만 (한글 안 깨짐)
-                boolean guided = "1".equals(req.getParameter("guided"));
                 String color = trim(req.getParameter("color")), deco = trim(req.getParameter("deco"));
-                String prompt = guided ? buildGuidedPrompt(color, deco) : buildPrompt(lettering, color, deco);
+                String prompt = buildPrompt(lettering, color, deco);
                 String base64 = client.editImage(photoBytes, prompt);
                 resp.getWriter().write("{\"ok\":true,\"image\":\"data:image/png;base64," + base64 + "\"}");
                 return;
@@ -128,25 +126,6 @@ public class AiLetteringServlet extends HttpServlet {
          .append("\" on the top of the cake, piped neatly with dark chocolate icing, centered, large and clearly legible, ")
          .append("spelled exactly as given. ")
          .append("Do not add any other words. Photorealistic, high quality food photography.");
-        return p.toString();
-    }
-
-    /**
-     * 한글용 지시문: 글자는 이미 사진 위에 정확히 써 있음 → 모양(획)은 그대로 두고 크림 레터링처럼만 바꾸게 함
-     * (이미지 AI는 한글 글자를 새로 쓰면 깨지지만, 있는 글자를 따라 꾸미는 건 잘함)
-     */
-    static String buildGuidedPrompt(String color, String deco) {
-        StringBuilder p = new StringBuilder();
-        p.append("Edit image 0, a real photo of a custom bakery cake. ")
-         .append("The lettering on top of the cake is already written in the correct place. ")
-         .append("Re-render that lettering as real piped dark chocolate icing on the cake surface, with a slightly raised glossy texture. ")
-         .append("Keep every character exactly the same shape, stroke order, spacing and position. Do not change, add or remove any letters. ")
-         .append("Keep the same cake, decorations, background, lighting and camera angle. ");
-        String cream = creamColor(color);
-        if (cream != null) p.append("Make the frosting color ").append(cream).append(". ");
-        String border = border(deco);
-        if (border != null) p.append("Add ").append(border).append(" along the top edge of the cake. ");
-        p.append("Photorealistic, high quality food photography.");
         return p.toString();
     }
 

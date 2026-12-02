@@ -139,7 +139,6 @@ public class ProductDAO {
     }
 
     // ---------------- 아래는 관리자 기능(선우) 자리 ----------------
-    // TODO: insert(Product), update(Product), delete(int productId), setBest(int productId, boolean best)
 
     public void insert(Connection conn, Product product) throws SQLException { //케이크 데이터 삽입
      String sql = "insert into Product (type, category, name, price, description, image_url, is_best) "

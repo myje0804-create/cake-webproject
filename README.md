@@ -21,7 +21,9 @@ AI 기반 맞춤 추천 커스텀 케이크 주문 사이트
 ## 🚀 처음 실행하는 법
 
 1. `git clone` 후 VS Code에서 `cake-webproject` 폴더 열기
-2. MySQL Workbench에서 `sql/schema.sql` → `sql/sample_data.sql` 순서로 실행
+2. MySQL Workbench에서 아래 순서로 실행 (각 파일 Ctrl+A → 실행)
+   `schema.sql` → `sample_data.sql` → `product_info_all.sql` → `update_best.sql`
+   → `review_data_fixed.sql` → `review_images_update.sql` → `notice_sample.sql`
 3. `src/main/java/com/minecake/util/DBUtil.java`의 비밀번호를 내 MySQL 비밀번호로 수정
    (⚠ 이 수정은 커밋하지 않기)
 4. Tomcat 10.1 zip을 `C:\tomcat\apache-tomcat-10.1.xx`에 풀기 (경로에 한글 X)
@@ -40,23 +42,33 @@ AI 기반 맞춤 추천 커스텀 케이크 주문 사이트
 
 ```
 cake-webproject/
-├─ pom.xml                       Maven 설정
+├─ pom.xml                       Maven 설정 (WAR 만들기)
+├─ build.bat                     Java 컴파일 → WEB-INF/classes
 ├─ sql/
 │  ├─ schema.sql                 테이블 생성
-│  └─ sample_data.sql            시연용 데이터
+│  ├─ sample_data.sql            시연용 데이터 (회원·상품·옵션)
+│  ├─ product_info_all.sql       케이크 원재료·영양정보
+│  ├─ update_product_detail.sql  상품 상세 정보 보강
+│  ├─ update_best.sql            Best 배지 (카테고리별 대표)
+│  ├─ review_data.sql            예시 후기 (처음 버전)
+│  ├─ review_data_fixed.sql      예시 후기 (중복 정리 버전)
+│  ├─ review_images_update.sql   후기 사진 연결
+│  ├─ notice_sample.sql          공지사항 예시
+│  └─ update_password_sha256.sql 옛 비밀번호 → SHA-256 변환 (11/21 이전 DB만)
 └─ src/main/
    ├─ java/com/minecake/
    │  ├─ controller/             요청 받는 Servlet
    │  │  └─ admin/               관리자 Servlet
    │  ├─ dao/                    DB 조회·저장
    │  ├─ dto/                    데이터 묶음 (Member, Product, Order …)
-   │  ├─ ai/GemmaClient.java     Gemma 3 호출
-   │  └─ util/DBUtil.java        DB 연결
+   │  ├─ ai/                     CloudflareImageClient (AI 레터링 이미지)
+   │  ├─ filter/                 AdminFilter (관리자 페이지 보호)
+   │  └─ util/                   DBUtil(DB 연결) · PasswordUtil · PriceCalculator · HtmlUtil
    └─ webapp/
       ├─ index.jsp               메인 (배너 · Best Design · 주문 방법 · 후기)
       ├─ common/                 header.jsp · footer.jsp (모든 페이지 공통)
       ├─ ai/                     ① AI 케이크
-      ├─ support/                ② 고객센터 (공지 · FAQ · 1:1 문의)
+      ├─ support/                ② 고객센터 (공지 · 1:1 문의)
       ├─ cake/                   ③ 메인 케이크 (목록 · 상세) + ⑦ 커스텀 주문
       ├─ addon/                  ④ 추가 상품
       ├─ member/                 ⑤ 회원 (로그인 · 가입 · 마이페이지 · 수정)
@@ -81,8 +93,8 @@ cake-webproject/
 | 역할 | 담당 | 맡는 화면·파일 |
 |---|---|---|
 | **A** 상품 · 커스텀 | 전소은 | ③ 메인 케이크, ④ 추가 상품, ⑦ 커스텀 주문 / `CakeServlet`, `ProductDAO` |
-| **B** 공통 화면 · 회원 · 주문 | 문예지 (팀장) | 메인 화면·header·footer, ⑤ 회원, ⑥ 장바구니·결제, ⑧ 후기 / `MainServlet`, `MemberServlet`, `CartServlet`, `OrderServlet`, `ReviewServlet`, `OptionDAO` |
-| **C** 관리자 · AI | 정선우 | ① AI 케이크, ② 고객센터, 관리자 화면 / `AiServlet`, `GemmaClient`, `admin/*` |
+| **B** 공통 화면 · 회원 · 주문 | 문예지 (팀장) | 메인 화면·header·footer, ⑤ 회원, ⑥ 장바구니·결제, ⑧ 후기 / `MemberServlet`, `GoogleAuthServlet`, `CartServlet`, `OrderServlet`, `ReviewServlet`, `OptionDAO` |
+| **C** 관리자 · AI | 정선우 | ① AI 케이크, ② 고객센터, 관리자 화면 / `AiServlet`(Ollama Gemma 3), `admin/*` |
 
 ### 🔗 팀원끼리 맞춰 쓰는 이름
 
