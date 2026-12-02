@@ -69,6 +69,29 @@ public class MemberDAO {
     }
 
 
+    // ---------------- 소셜 로그인 (예지) ----------------
+
+    /** 아이디로 회원 찾기 (소셜 로그인: 구글 회원은 아이디가 "g_구글번호") — 없으면 null */
+    public Member findByLoginId(String loginId) throws SQLException {
+        String sql = "SELECT member_id, login_id, name, phone, email, role FROM member WHERE login_id = ?";
+        try (Connection conn = DBUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, loginId);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) return null;
+                Member m = new Member();
+                m.setMemberId(rs.getInt("member_id"));
+                m.setLoginId(rs.getString("login_id"));
+                m.setName(rs.getString("name"));
+                m.setPhone(rs.getString("phone"));
+                m.setEmail(rs.getString("email"));
+                m.setRole(rs.getString("role"));
+                return m;
+            }
+        }
+    }
+
+
             //---------------관리자의 회원정보 수정용 메소드------------//
 
     public int updateByAdmin(Member member) throws SQLException {
