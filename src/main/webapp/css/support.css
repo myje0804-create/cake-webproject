@@ -229,3 +229,34 @@
 .support-tabs a { padding: 8px 22px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); font-size: var(--fs-base); font-weight: 700; }
 .support-tabs a:hover { background: var(--cream); }
 .support-tabs a.active { background: var(--ink); color: var(--cream); }
+
+/* ---------- 공지사항 관리자 모드 (관리자로 로그인했을 때만 보임, 예지) ---------- */
+.na-card { margin-bottom: 26px; padding: 26px 28px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); }
+.na-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 16px; }
+.na-head h2 { margin: 0; font-size: var(--fs-4xl); }
+.na-head p { margin: 0; font-size: var(--fs-sm); color: var(--ink-soft); }
+.na-tag { display: inline-block; margin-right: 8px; padding: 3px 10px; border-radius: 999px; background: var(--ink); color: var(--cream); font-size: var(--fs-xs); font-weight: 700; vertical-align: middle; }
+.na-form { display: flex; flex-direction: column; gap: 10px; }
+.na-form label { font-size: var(--fs-sm); font-weight: 700; color: var(--ink-soft); }
+.na-form input[type="text"], .na-form textarea {
+  width: 100%; margin: 0; padding: 13px 15px; border: 1.5px solid var(--line); border-radius: 10px;
+  background: var(--cream); font: inherit; font-size: var(--fs-md); color: var(--ink);
+}
+.na-form textarea { min-height: 110px; resize: vertical; line-height: 1.6; }
+.na-form input:focus, .na-form textarea:focus { outline: none; border-color: var(--orange-dark); background: var(--white); }
+.na-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+.notice-wrap .na-btn {
+  margin: 0; padding: 10px 24px; border: 1.5px solid var(--ink); border-radius: 999px;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: var(--fs-base); font-weight: 700; cursor: pointer;
+}
+.notice-wrap .na-btn:hover { background: var(--ink); color: var(--cream); }
+.notice-wrap .na-btn.primary { border-color: var(--orange); background: var(--orange); color: var(--on-accent); }
+.notice-wrap .na-btn.primary:hover { border-color: var(--orange-hover); background: var(--orange-hover); }
+.notice-wrap .na-btn.danger { border-color: var(--danger-line); color: var(--danger); }
+.notice-wrap .na-btn.danger:hover { border-color: var(--danger-strong); background: var(--danger-strong); color: var(--white); }
+
+/* 공지 안의 수정·삭제 */
+.na-tools { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.na-tools form { margin: 0; }
+.na-edit { margin-top: 12px; padding: 18px; border: 1.5px dashed var(--line); border-radius: 10px; background: var(--paper); }
+.notice-wrap [hidden] { display: none !important; }
