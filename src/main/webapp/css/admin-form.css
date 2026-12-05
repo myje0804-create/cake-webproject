@@ -1,0 +1,67 @@
+/* =========================================================
+   admin-form.css — 관리자 상품 등록·수정 폼 (예지)
+   색·글자 크기는 common.css 변수만 사용
+   admin.css의 button / textarea 기본 모양은 .af-page 안에서 덮어씀
+   ========================================================= */
+.af-page { padding-block: 56px; max-width: 980px; }
+.af-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
+.af-head .section-title { margin: 0; }
+.af-back { font-size: var(--fs-md); color: var(--ink-soft); }
+.af-back:hover { color: var(--ink); }
+.af-page [hidden] { display: none !important; }
+
+.af-card { padding: 38px 40px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); }
+.af-card h2 { margin: 0 0 6px; font-size: var(--fs-4xl); }
+.af-card .af-sub { margin: 0 0 28px; color: var(--ink-soft); font-size: var(--fs-base); }
+
+.af-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 30px; }
+.af-field { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.af-field.full { grid-column: 1 / -1; }
+.af-field > label, .af-field > .af-label { font-size: var(--fs-base); font-weight: 700; color: var(--ink-soft); }
+.af-req { color: var(--orange-dark); margin-left: 2px; }
+.af-hint { margin: 0; font-size: var(--fs-sm); color: var(--ink-soft); }
+
+.af-page input[type="text"], .af-page input[type="number"], .af-page select, .af-page textarea {
+  width: 100%; margin: 0; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 10px;
+  background: var(--cream); font: inherit; font-size: var(--fs-md); color: var(--ink);
+}
+.af-page textarea { min-height: 120px; resize: vertical; line-height: 1.6; }
+.af-page input:focus, .af-page select:focus, .af-page textarea:focus { outline: none; border-color: var(--orange-dark); background: var(--white); }
+.af-page input[readonly] { color: var(--ink-soft); background: var(--line); }
+
+/* 사진 */
+.af-photo { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding: 16px; border: 1.5px dashed var(--line); border-radius: 10px; background: var(--cream); }
+.af-photo img { width: 120px; height: 120px; border: 1.5px solid var(--ink); border-radius: 10px; object-fit: cover; background: var(--photo-bg); }
+.af-photo .af-noimg { display: grid; place-items: center; width: 120px; height: 120px; border: 1.5px dashed var(--ink-soft); border-radius: 10px; color: var(--ink-soft); font-size: var(--fs-sm); }
+.af-photo-info { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.af-photo-info code { font-size: var(--fs-sm); color: var(--ink-soft); overflow-wrap: anywhere; }
+.af-file { font-size: var(--fs-base); }
+.af-file::file-selector-button {
+  margin-right: 12px; padding: 9px 18px; border: 1.5px solid var(--ink); border-radius: 999px;
+  background: var(--paper); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer;
+}
+.af-file::file-selector-button:hover { background: var(--ink); color: var(--cream); }
+
+/* Best 선택 (예 / 아니오 알약) */
+.af-toggle { display: flex; gap: 10px; }
+.af-toggle label { cursor: pointer; }
+.af-toggle input { position: absolute; opacity: 0; pointer-events: none; }
+.af-toggle span { display: inline-block; padding: 10px 24px; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--paper); font-weight: 700; }
+.af-toggle input:checked + span { background: var(--orange); border-color: var(--orange); color: var(--on-accent); }
+.af-toggle input:focus-visible + span { outline: 2px solid var(--orange-dark); outline-offset: 2px; }
+
+/* 버튼 */
+.af-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 12px; margin-top: 8px; }
+.af-page .af-btn {
+  margin: 0; padding: 14px 34px; border: 1.5px solid var(--ink); border-radius: 999px;
+  background: var(--paper); color: var(--ink); font: inherit; font-size: var(--fs-md); font-weight: 700; cursor: pointer; text-align: center;
+}
+.af-page .af-btn:hover { background: var(--ink); color: var(--cream); }
+.af-page .af-btn.primary { border-color: var(--orange); background: var(--orange); color: var(--on-accent); }
+.af-page .af-btn.primary:hover { border-color: var(--orange-hover); background: var(--orange-hover); color: var(--on-accent); }
+
+@media (max-width: 760px) {
+  .af-grid { grid-template-columns: 1fr; }
+  .af-card { padding: 24px 18px; }
+  .af-actions { flex-direction: column-reverse; }
+}
