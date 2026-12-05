@@ -75,6 +75,10 @@
           <p class="menu-card-title">회원 관리</p>
           <p class="menu-card-desc">전체 회원 목록 · 회원별 주문 이력</p>
         </a>
+        <a class="menu-card" href="<%= ctx %>/support/notice.jsp">
+          <p class="menu-card-title">공지사항 관리</p>
+          <p class="menu-card-desc">공지 작성 · 수정 · 삭제 (고객센터 공지 화면에서 바로 관리)</p>
+        </a>
       </section>
     </div>
   </main>

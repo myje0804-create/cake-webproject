@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="<%= ctx %>/css/common.css">
   <link rel="stylesheet" href="<%= ctx %>/css/header.css">
   <link rel="stylesheet" href="<%= ctx %>/css/footer.css">
-  <link rel="stylesheet" href="<%= ctx %>/css/support.css">
+  <link rel="stylesheet" href="<%= ctx %>/css/support.css?v=2">
 </head>
 <body>
   <jsp:include page="/common/header.jsp" />
@@ -50,6 +50,24 @@
       <a href="<%= ctx %>/support" class="active" aria-current="page">공지사항</a>
       <a href="<%= ctx %>/support?action=inquiry">1:1 문의</a>
     </nav>
+
+    <% if (isAdminView) { %>
+      <%-- 관리자 모드: 새 공지 쓰기 --%>
+      <section class="na-card">
+        <div class="na-head">
+          <h2><span class="na-tag">관리자</span>새 공지 작성</h2>
+          <p>등록하면 공지 목록 맨 위에 바로 보여요</p>
+        </div>
+        <form action="<%= ctx %>/support" method="post" class="na-form">
+          <input type="hidden" name="action" value="create">
+          <label for="newTitle">제목</label>
+          <input type="text" id="newTitle" name="title" placeholder="예) 크리스마스 케이크 예약 마감 안내" maxlength="200" required>
+          <label for="newContent">내용</label>
+          <textarea id="newContent" name="content" placeholder="고객에게 보여질 공지 내용을 적어 주세요." required></textarea>
+          <div class="na-actions"><button type="submit" class="na-btn primary">공지 등록</button></div>
+        </form>
+      </section>
+    <% } %>
     
     <% if (noticeList == null || noticeList.isEmpty()) { %>
       <div class="notice-empty">등록된 공지사항이 없습니다.</div>
@@ -66,7 +84,7 @@
             <button type="button" class="notice-toggle" aria-expanded="<%= openByDefault %>">
               <span class="notice-left">
                 <span class="notice-badge">공지</span>
-                <span class="notice-title-text"><%= notice.getTitle() != null ? notice.getTitle() : "" %></span>
+                <span class="notice-title-text"><%= HtmlUtil.escape(notice.getTitle()) %></span>
               </span>
               <span class="notice-right">
                 <span class="notice-date"><%= formattedDate %></span>
@@ -75,26 +93,30 @@
             </button>
 
             <div class="notice-panel">
-              <div class="notice-body"><%= notice.getContent() != null ? notice.getContent() : "" %></div>
+              <div class="notice-body"><%= HtmlUtil.escape(notice.getContent()) %></div>
 
               <% if (isAdminView) { %>
-                <div class="notice-admin-actions" style="margin-top: 14px; display: flex; flex-direction: column; gap: 10px;">
-                  <form action="<%= ctx %>/support" method="post" style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
-                    <input type="hidden" name="action" value="update">
-                    <input type="hidden" name="noticeId" value="<%= notice.getNoticeId() %>">
-                    <input type="text" name="title" value="<%= notice.getTitle() != null ? notice.getTitle() : "" %>" required style="padding: 8px;">
-                    <textarea name="content" rows="3" required style="padding: 8px;"><%= notice.getContent() != null ? notice.getContent() : "" %></textarea>
-                    <div style="display: flex; gap: 8px;">
-                      <button type="submit">수정 저장</button>
-                    </div>
-                  </form>
-
-                  <form action="<%= ctx %>/support" method="post" onsubmit="return confirm('이 공지사항을 삭제할까요?');">
+                <%-- 관리자 모드: 이 공지 수정·삭제 --%>
+                <div class="na-tools">
+                  <button type="button" class="na-btn na-edit-open">수정</button>
+                  <form action="<%= ctx %>/support" method="post" class="na-del-form">
                     <input type="hidden" name="action" value="delete">
                     <input type="hidden" name="noticeId" value="<%= notice.getNoticeId() %>">
-                    <button type="submit">삭제</button>
+                    <button type="submit" class="na-btn danger">삭제</button>
                   </form>
                 </div>
+                <form action="<%= ctx %>/support" method="post" class="na-form na-edit" hidden>
+                  <input type="hidden" name="action" value="update">
+                  <input type="hidden" name="noticeId" value="<%= notice.getNoticeId() %>">
+                  <label for="t<%= notice.getNoticeId() %>">제목</label>
+                  <input type="text" id="t<%= notice.getNoticeId() %>" name="title" value="<%= HtmlUtil.escape(notice.getTitle()) %>" maxlength="200" required>
+                  <label for="c<%= notice.getNoticeId() %>">내용</label>
+                  <textarea id="c<%= notice.getNoticeId() %>" name="content" required><%= HtmlUtil.escape(notice.getContent()) %></textarea>
+                  <div class="na-actions">
+                    <button type="button" class="na-btn na-edit-cancel">취소</button>
+                    <button type="submit" class="na-btn primary">수정 저장</button>
+                  </div>
+                </form>
               <% } %>
             </div>
           </li>
@@ -102,18 +124,6 @@
       </ul>
     <% } %>
 
-    <% if (isAdminView) { %>
-      <form action="<%= ctx %>/support" method="post" class="notice-admin-form" style="margin-top: 24px;">
-        <input type="hidden" name="action" value="create">
-        <div style="margin-bottom: 10px;">
-          <input type="text" name="title" placeholder="공지 제목을 입력하세요" required style="width: 100%; padding: 10px;">
-        </div>
-        <div style="margin-bottom: 10px;">
-          <textarea name="content" rows="4" placeholder="공지 내용을 입력하세요" required style="width: 100%; padding: 10px;"></textarea>
-        </div>
-        <button type="submit">공지 등록</button>
-      </form>
-    <% } %>
   </main>
 
   <jsp:include page="/common/footer.jsp" />
@@ -124,6 +134,27 @@
         var row = btn.closest('.notice-row');
         var isOpen = row.classList.toggle('is-open');
         btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    });
+
+    // 관리자 모드: [수정] 누르면 수정 칸 열기 / [취소] 닫기 / [삭제] 한 번 더 확인
+    document.querySelectorAll('.na-edit-open').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var panel = btn.closest('.notice-panel');
+        panel.querySelector('.na-edit').hidden = false;
+        btn.closest('.na-tools').hidden = true;
+      });
+    });
+    document.querySelectorAll('.na-edit-cancel').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var panel = btn.closest('.notice-panel');
+        panel.querySelector('.na-edit').hidden = true;
+        panel.querySelector('.na-tools').hidden = false;
+      });
+    });
+    document.querySelectorAll('.na-del-form').forEach(function (form) {
+      form.addEventListener('submit', function (e) {
+        if (!confirm('이 공지사항을 삭제할까요? 삭제하면 되돌릴 수 없어요.')) e.preventDefault();
       });
     });
   </script>
