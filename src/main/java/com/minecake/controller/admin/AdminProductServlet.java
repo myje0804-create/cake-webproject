@@ -134,7 +134,6 @@ public class AdminProductServlet extends HttpServlet {
     req.setAttribute("list", list);
     req.getRequestDispatcher("/admin/productList.jsp").forward(req, resp);
 
-        // TODO: action 값에 따라 DAO 호출 → req.setAttribute(...) → JSP로 forward
     }
 
     @Override
@@ -268,7 +267,6 @@ if (isUpdate) {
     }
 
     resp.sendRedirect(req.getContextPath() + "/admin/product");
-        // TODO
     }
     }
 
