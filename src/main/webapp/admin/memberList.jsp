@@ -62,7 +62,6 @@
     memberOrderList = Collections.emptyList();
   }
 
-  String msg = request.getParameter("msg");
   DateTimeFormatter fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 %>
 <!DOCTYPE html>
@@ -84,8 +83,6 @@
     .ml-head strong { color: var(--ink); }
     .ml-back { font-size: var(--fs-md); color: var(--ink-soft); }
     .ml-back:hover { color: var(--ink); }
-    .ml-msg { margin: 0; padding: 10px 16px; border-radius: 999px; text-align: center; font-weight: 700; background: var(--success-bg); color: var(--success); }
-    .ml-msg.error { background: var(--danger-bg); color: var(--danger); }
 
     .ml-section { display: flex; flex-direction: column; gap: 14px; }
     .ml-section h2 { margin: 0; font-size: var(--fs-4xl); }
@@ -98,6 +95,7 @@
     .ml-table th { background: var(--cream); font-size: var(--fs-base); font-weight: 700; color: var(--ink-soft); }
     .ml-table tbody tr:last-child td { border-bottom: none; }
     .ml-table tbody tr:hover td { background: var(--cream); }
+    .ml-table tr.ml-click { cursor: pointer; }
     .ml-table tr.selected td { background: #FDF2F4; }
     .ml-table tr.selected td:first-child { box-shadow: inset 4px 0 0 var(--orange-dark); }
     .ml-table .num { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
@@ -118,25 +116,17 @@
       transition: background .15s, color .15s;
     }
     .ml-page .ml-btn:hover, .ml-page .ml-btn.on { background: var(--ink); color: var(--cream); }
-    .ml-page .ml-save {
-      margin: 6px 0 0; padding: 14px 34px; border: 1.5px solid var(--orange); border-radius: 999px;
-      background: var(--orange); color: var(--on-accent); font: inherit; font-size: var(--fs-md); font-weight: 700; cursor: pointer;
-    }
-    .ml-page .ml-save:hover { background: var(--orange-hover); border-color: var(--orange-hover); }
-
-    /* 회원 정보 수정 */
+    /* 회원 상세 정보 (조회만 가능) */
     .ml-edit { padding: 38px 40px; border: 2px solid var(--ink); border-radius: var(--radius); background: var(--paper); }
     .ml-edit h2 { margin: 0 0 26px; font-size: var(--fs-4xl); }
     .ml-edit h2 small { margin-left: 8px; font-size: var(--fs-md); font-weight: 400; color: var(--ink-soft); }
     .ml-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 30px; }
     .ml-row { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
-    .ml-row label { font-size: var(--fs-base); font-weight: 700; color: var(--ink-soft); }
-    .ml-row input, .ml-row select {
-      width: 100%; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 10px;
-      background: var(--cream); font: inherit; font-size: var(--fs-md); color: var(--ink);
+    .ml-row .ml-label { font-size: var(--fs-base); font-weight: 700; color: var(--ink-soft); }
+    .ml-value {
+      padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 10px;
+      background: var(--cream); font-size: var(--fs-md); color: var(--ink); overflow-wrap: anywhere;
     }
-    .ml-row input:focus, .ml-row select:focus { outline: none; border-color: var(--orange-dark); background: var(--white); }
-    .ml-form-actions { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
 
     @media (max-width: 760px) {
       .ml-form { grid-template-columns: 1fr; }
@@ -151,14 +141,9 @@
     <h1 class="section-title">회원 관리</h1>
     <div class="ml-wrap">
     <div class="ml-head">
-      <p>전체 회원 <strong><%= memberList == null ? 0 : memberList.size() %></strong>명 · 회원을 고르면 정보 수정과 주문 내역을 볼 수 있어요</p>
+      <p>전체 회원 <strong><%= memberList == null ? 0 : memberList.size() %></strong>명 · 회원을 고르면 상세 정보와 주문 내역을 볼 수 있어요</p>
       <a href="<%= ctx %>/admin/dashboard.jsp" class="ml-back">← 관리자 홈</a>
     </div>
-   <% if ("updated".equals(msg)) { %>
-      <p class="ml-msg">회원 정보가 수정되었습니다.</p>
-    <% } else if ("invalid".equals(msg)) { %>
-      <p class="ml-msg error">입력값을 다시 확인해 주세요.</p>
-    <% } %>
 
     <section class="ml-section">
       <h2>전체 회원 목록</h2>
@@ -174,7 +159,7 @@
             <th scope="col">이메일</th>
             <th scope="col">역할</th>
             <th scope="col">생성일</th>
-            <th scope="col">주문 / 수정</th>
+            <th scope="col">상세</th>
           </tr>
         </thead>
         <tbody>
@@ -182,7 +167,7 @@
                for (Member m : memberList) {
                  String createdStr = (m.getCreatedAt() != null) ? m.getCreatedAt().format(fmt) : "";
           %>
-            <tr class="<%= m.getMemberId() == selectedMemberId ? "selected" : "" %>">
+            <tr class="ml-click <%= m.getMemberId() == selectedMemberId ? "selected" : "" %>" onclick="location.href='<%= ctx %>/admin/memberList.jsp?memberId=<%= m.getMemberId() %>#edit'" title="클릭하면 아래에서 회원 정보와 주문 내역을 볼 수 있어요">
               <td class="num"><%= m.getMemberId() %></td>
               <td class="strong"><%= m.getLoginId() != null ? m.getLoginId() : "" %></td>
               <td class="muted">SHA-256 보호됨</td>
@@ -192,7 +177,7 @@
               <td><span class="ml-badge <%= "ADMIN".equalsIgnoreCase(m.getRole()) ? "admin" : "" %>"><%= m.getRole() != null ? m.getRole() : "" %></span></td>
               <td class="num"><%= createdStr %></td>
               <td>
-                <button type="button" class="ml-btn <%= m.getMemberId() == selectedMemberId ? "on" : "" %>" onclick="location.href='<%= ctx %>/admin/memberList.jsp?memberId=<%= m.getMemberId() %>#edit'">조회 및 수정</button>
+                <button type="button" class="ml-btn <%= m.getMemberId() == selectedMemberId ? "on" : "" %>" onclick="location.href='<%= ctx %>/admin/memberList.jsp?memberId=<%= m.getMemberId() %>#edit'">조회</button>
               </td>
             </tr>
           <%   }
@@ -208,41 +193,13 @@
 
     <% if (selectedMember != null) { %>
       <section class="ml-edit" id="edit">
-        <h2>회원 정보 수정 <small>회원번호 <%= selectedMember.getMemberId() %> · @<%= selectedMember.getLoginId() %></small></h2>
-        <form action="<%= ctx %>/admin/member" method="post" class="ml-form">
-          <input type="hidden" name="action" value="update">
-          <input type="hidden" name="memberId" value="<%= selectedMember.getMemberId() %>">
-
-          <div class="ml-row">
-            <label for="editName">이름</label>
-            <input id="editName" type="text" name="name" value="<%= selectedMember.getName() != null ? selectedMember.getName() : "" %>" required>
-          </div>
-
-          <div class="ml-row">
-            <label for="editPassword">새 비밀번호 (변경할 때만 입력 — SHA-256 저장)</label>
-            <input id="editPassword" type="password" name="password" placeholder="변경하지 않으려면 비워 두세요">
-          </div>
-
-          <div class="ml-row">
-            <label for="editPhone">전화번호</label>
-            <input id="editPhone" type="text" name="phone" value="<%= selectedMember.getPhone() != null ? selectedMember.getPhone() : "" %>">
-          </div>
-
-          <div class="ml-row">
-            <label for="editEmail">이메일</label>
-            <input id="editEmail" type="email" name="email" value="<%= selectedMember.getEmail() != null ? selectedMember.getEmail() : "" %>">
-          </div>
-
-          <div class="ml-row">
-            <label for="editRole">역할</label>
-            <select id="editRole" name="role">
-              <option value="USER" <%= "USER".equalsIgnoreCase(selectedMember.getRole()) ? "selected" : "" %>>USER</option>
-              <option value="ADMIN" <%= "ADMIN".equalsIgnoreCase(selectedMember.getRole()) ? "selected" : "" %>>ADMIN</option>
-            </select>
-          </div>
-
-          <div class="ml-form-actions"><button type="submit" class="ml-save">회원 정보 저장</button></div>
-        </form>
+        <h2>회원 상세 정보 <small>회원번호 <%= selectedMember.getMemberId() %> · @<%= HtmlUtil.escape(selectedMember.getLoginId()) %></small></h2>
+        <div class="ml-form">
+          <div class="ml-row"><span class="ml-label">이름</span><div class="ml-value"><%= selectedMember.getName() != null && !selectedMember.getName().isEmpty() ? HtmlUtil.escape(selectedMember.getName()) : "-" %></div></div>
+          <div class="ml-row"><span class="ml-label">역할</span><div class="ml-value"><%= selectedMember.getRole() != null && !selectedMember.getRole().isEmpty() ? HtmlUtil.escape(selectedMember.getRole()) : "-" %></div></div>
+          <div class="ml-row"><span class="ml-label">전화번호</span><div class="ml-value"><%= selectedMember.getPhone() != null && !selectedMember.getPhone().isEmpty() ? HtmlUtil.escape(selectedMember.getPhone()) : "-" %></div></div>
+          <div class="ml-row"><span class="ml-label">이메일</span><div class="ml-value"><%= selectedMember.getEmail() != null && !selectedMember.getEmail().isEmpty() ? HtmlUtil.escape(selectedMember.getEmail()) : "-" %></div></div>
+        </div>
       </section>
     <% } %>
 

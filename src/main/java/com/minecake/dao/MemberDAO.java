@@ -92,21 +92,6 @@ public class MemberDAO {
     }
 
 
-            //---------------관리자의 회원정보 수정용 메소드------------//
-
-    public int updateByAdmin(Member member) throws SQLException {
-    String sql = "UPDATE member SET password = ?, name = ?, phone = ?, email = ?, role = ? WHERE member_id = ?";
-    try (Connection conn = DBUtil.getConnection();
-         PreparedStatement pstmt = conn.prepareStatement(sql)) {
-        pstmt.setString(1, member.getPassword());
-        pstmt.setString(2, member.getName());
-        pstmt.setString(3, member.getPhone());
-        pstmt.setString(4, member.getEmail());
-        pstmt.setString(5, member.getRole());
-        pstmt.setInt(6, member.getMemberId());
-        return pstmt.executeUpdate();
-    }
-}
 /** 전체 회원 목록 조회 */
     public java.util.List<Member> findAll() throws SQLException {
         String sql = "SELECT member_id, login_id, password, name, phone, email, role, created_at "
