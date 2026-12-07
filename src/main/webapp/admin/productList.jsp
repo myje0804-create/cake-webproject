@@ -27,30 +27,7 @@
         <div class="at-wrap">
         <%
   request.setCharacterEncoding("UTF-8");
- // String ctx = request.getContextPath();
-
-  // 1. 삭제 요청(POST + action=delete) 처리
-  if ("POST".equalsIgnoreCase(request.getMethod()) && "delete".equals(request.getParameter("action"))) {
-    boolean ok = false;
-    Connection delConn = null;
-    try {
-      int delId = Integer.parseInt(request.getParameter("productId"));
-      delConn = DBUtil.getConnection();
-      ProductDAO delDao = new ProductDAO();
-      delDao.deleteById(delConn, delId);
-      ok = true;
-    } catch (Exception e) {
-      e.printStackTrace();
-    } finally {
-      if (delConn != null) {
-        try { delConn.close(); } catch (SQLException e) {}
-      }
-    }
-    out.clear();
-    response.setContentType("text/plain; charset=UTF-8");
-    out.print(ok ? "ok" : "fail");
-    return;
-  }
+ 
          List<Product> list = null;
   Connection conn = null;
   try {
@@ -141,7 +118,7 @@
   function cakeDelete(productId, btn) {
     if (!confirm("정말 삭제하시겠습니까?")) return;   // 취소 → 여기서 끝
 
-    fetch(location.pathname, {                          // 같은 페이지로 요청
+    fetch("<%= ctx %>/admin/product", {                          // 같은 페이지로 요청
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
       body: "action=delete&productId=" + encodeURIComponent(productId)
