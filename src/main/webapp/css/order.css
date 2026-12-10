@@ -121,7 +121,6 @@
 .agree input { margin-top: 4px; accent-color: var(--orange-dark); }
 .pay-summary .btn-block { padding-block: 14px; }
 .pay-summary .btn[disabled] { opacity: .6; cursor: progress; }
-.mock-note { margin: 0; font-size: var(--fs-xs); color: var(--ink-soft); text-align: center; }
 
 /* ---------- 주문 완료 ---------- */
 .complete-card {

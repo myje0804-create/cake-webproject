@@ -5,7 +5,7 @@
 --%>
 <%
     String ctx = request.getContextPath();
-    String ver = "12"; // 이미지·CSS 캐시 갱신용 버전
+    String ver = "13"; // 이미지·CSS 캐시 갱신용 버전
 
     // 배너: { 이미지, 작은 글씨, 큰 글씨, 설명, 클릭 시 이동할 주소 }
     String[][] banners = {
@@ -13,8 +13,8 @@
           "특별한 순간을 더욱 특별하게, 세상에 하나뿐인 나만의 케이크를 만들어 보세요", "/cake" },
         { "/images/banner/banner_christmas.jpg", "Merry Christmas", "크리스마스 케이크 예약 OPEN!",
           "11.20 – 12.15 사전 예약 시 크리스마스 케이크 초 무료 증정", "/cake?category=SEASON_CHRISTMAS" },
-        { "/images/banner/banner3.jpg", "AI Recommend", "디자인 고민은 AI에게",
-          "상황과 분위기만 고르면 디자인·문구를 추천해 드려요", "/ai/aiCake.jsp" }
+        { "/images/banner/banner_ai.jpg", "Your Own Cake", "AI로 내가 상상하던 케이크를 만나요",
+          "상황과 분위기만 고르면 AI가 디자인·문구를 추천해 드려요", "/ai/aiCake.jsp" }
     };
 
     // Best 케이크: { 상품번호, 이름, 시작가격, 이미지 }

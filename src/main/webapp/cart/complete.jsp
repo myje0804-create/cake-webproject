@@ -39,7 +39,7 @@
         <dt>주문번호</dt><dd class="big">#<%= order.getOrderId() %></dd>
         <dt>픽업 일시</dt><dd><%= order.getPickupDate().format(dayFmt) %> <%= order.getPickupTime().format(timeFmt) %></dd>
         <dt>결제 금액</dt><dd><%= HtmlUtil.won(order.getTotalPrice()) %>원</dd>
-        <dt>결제 수단</dt><dd><%= payLabel == null ? "모의 결제" : HtmlUtil.escape(payLabel) %> <small>(모의 결제)</small></dd>
+        <dt>결제 수단</dt><dd><%= payLabel == null ? "토스페이먼츠" : HtmlUtil.escape(payLabel) %> <small>(테스트 결제)</small></dd>
         <dt>제작 상태</dt><dd><%= order.getStatusLabel() %></dd>
       </dl>
 
